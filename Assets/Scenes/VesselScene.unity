@@ -4483,7 +4483,7 @@ MonoBehaviour:
   allowSkipWithO: 1
   snapBoatToTargetOnSkip: 1
   loadSceneOnArrival: 0
-  nextSceneName: Turbine
+  nextSceneName: InsideWindTour
 --- !u!1 &1964325587741904224
 GameObject:
   m_ObjectHideFlags: 0
