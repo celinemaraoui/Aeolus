@@ -281,15 +281,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 018fa601b55583642803f65ef3e86d3c, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.084
+      value: 0.018
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 018fa601b55583642803f65ef3e86d3c, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.155
+      value: 0.049
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 018fa601b55583642803f65ef3e86d3c, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.08
+      value: 0.232
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 018fa601b55583642803f65ef3e86d3c, type: 3}
       propertyPath: m_LocalRotation.w
@@ -354,6 +354,7 @@ GameObject:
   - component: {fileID: 603642768}
   - component: {fileID: 603642767}
   - component: {fileID: 603642766}
+  - component: {fileID: 603642770}
   m_Layer: 5
   m_Name: ToolWheelCanvas
   m_TagString: Untagged
@@ -443,6 +444,30 @@ RectTransform:
   m_AnchoredPosition: {x: 4.677, y: 42.644}
   m_SizeDelta: {x: 400, y: 400}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &603642770
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 603642765}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7951c64acb0fa62458bf30a60089fe2d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster
+  m_IgnoreReversedGraphics: 0
+  m_CheckFor2DOcclusion: 0
+  m_CheckFor3DOcclusion: 0
+  m_BlockingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RaycastTriggerInteraction: 1
+--- !u!1 &615507278 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 07add0446448bf9428db549c5fa1880a, type: 3}
+  m_PrefabInstance: {fileID: 1797069545}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &799577108 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1767192434, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
@@ -594,7 +619,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: b2e06dbccb8aad64d8c8e9c31d66cf8c, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.12
+      value: 0.039
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: b2e06dbccb8aad64d8c8e9c31d66cf8c, type: 3}
       propertyPath: m_LocalPosition.z
@@ -888,15 +913,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToolWheel
   tools:
-  - toolName: 
-    icon: {fileID: 0}
-    heldTool: {fileID: 0}
   - toolName: Bidon
     icon: {fileID: 21300000, guid: dacaf79d1a729f64e8a813062dd3dad5, type: 3}
     heldTool: {fileID: 439107247}
   - toolName: Wrench
     icon: {fileID: 21300000, guid: b04e80d989dca2b4da1dc2f19592afff, type: 3}
-    heldTool: {fileID: 919132149155446097, guid: 07add0446448bf9428db549c5fa1880a, type: 3}
+    heldTool: {fileID: 615507278}
   - toolName: Epoxy
     icon: {fileID: 21300000, guid: ab06bb7e557b03647aa5259d17a78b37, type: 3}
     heldTool: {fileID: 2074140855}
@@ -911,7 +933,7 @@ MonoBehaviour:
   distanceFromHead: 0.6
   radius: 120
   buttonSize: 90
-  toggleAction: {fileID: 0}
+  toggleAction: {fileID: -1271653843002399469, guid: 7f59cc19636f04d5cbbc64e77a20787f, type: 3}
   testKey: 34
 --- !u!1 &1312346103
 GameObject:
@@ -1056,6 +1078,7 @@ GameObject:
   - component: {fileID: 1347987086}
   - component: {fileID: 1347987085}
   - component: {fileID: 1347987084}
+  - component: {fileID: 1347987087}
   m_Layer: 0
   m_Name: EventSystem
   m_TagString: Untagged
@@ -1124,6 +1147,47 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1347987087
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1347987083}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab68ce6587aab0146b8dabefbd806791, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.UI.XRUIInputModule
+  m_SendPointerHoverToParent: 1
+  m_ClickSpeed: 0.3
+  m_MoveDeadzone: 0.6
+  m_RepeatDelay: 0.5
+  m_RepeatRate: 0.1
+  m_TrackedDeviceDragThresholdMultiplier: 2
+  m_TrackedScrollDeltaMultiplier: 5
+  m_NonTrackedScrollDeltaMultiplier: 6
+  m_BypassUIToolkitEvents: 0
+  m_PrioritizeDistanceSorting: 0
+  m_ActiveInputMode: 0
+  m_EnableXRInput: 1
+  m_EnableMouseInput: 1
+  m_EnableTouchInput: 1
+  m_EnableGamepadInput: 1
+  m_EnableJoystickInput: 1
+  m_PointAction: {fileID: 0}
+  m_LeftClickAction: {fileID: 0}
+  m_MiddleClickAction: {fileID: 0}
+  m_RightClickAction: {fileID: 0}
+  m_ScrollWheelAction: {fileID: 0}
+  m_NavigateAction: {fileID: 0}
+  m_SubmitAction: {fileID: 0}
+  m_CancelAction: {fileID: 0}
+  m_EnableBuiltinActionsAsFallback: 1
+  m_HorizontalAxis: Horizontal
+  m_VerticalAxis: Vertical
+  m_SubmitButton: Submit
+  m_CancelButton: Cancel
 --- !u!1001 &1536483153
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1134,15 +1198,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 9581573d88924cc48904885333c5008e, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.131
+      value: -0.0203
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 9581573d88924cc48904885333c5008e, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.152
+      value: 0.1012
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 9581573d88924cc48904885333c5008e, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.074
+      value: 0.0745
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 9581573d88924cc48904885333c5008e, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1212,15 +1276,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 59e961bca6aa89d47a8ee1a9cdec674b, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.091
+      value: -0.0041
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 59e961bca6aa89d47a8ee1a9cdec674b, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.072
+      value: -0.0124
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 59e961bca6aa89d47a8ee1a9cdec674b, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.095
+      value: 0.1028
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 59e961bca6aa89d47a8ee1a9cdec674b, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1330,15 +1394,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 07add0446448bf9428db549c5fa1880a, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.139
+      value: -0.007
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 07add0446448bf9428db549c5fa1880a, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.101
+      value: 0.136
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 07add0446448bf9428db549c5fa1880a, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.101
+      value: 0.102
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 07add0446448bf9428db549c5fa1880a, type: 3}
       propertyPath: m_LocalRotation.w
