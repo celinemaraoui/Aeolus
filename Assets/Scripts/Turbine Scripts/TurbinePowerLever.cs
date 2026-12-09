@@ -1,12 +1,16 @@
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Interactables; 
 
 public class TurbinePowerLever : MonoBehaviour
 {
-    [Header("Lever Visuals (Y-Axis Rotation Only)")]
-    [SerializeField] private Transform leverHandle;
-    [SerializeField] private float pulledDownYAngle = 45f;
-    [SerializeField] private float rotateSpeed = 8f;
+    [Header("Lever Visuals")]
+    [SerializeField] private Transform leverHandle;   
+    [SerializeField] private Transform pivotPoint;    
+    [SerializeField] private Vector3 pivotAxis = Vector3.right; 
+    [SerializeField] private float pulledDownAngle = 45f;       
+    [SerializeField] private float rotateSpeed = 90f;           
 
     [Header("Lighting Control")]
     [SerializeField] private Light directionalLight;
@@ -17,21 +21,26 @@ public class TurbinePowerLever : MonoBehaviour
     [SerializeField] private GameObject ladderClimbZoneOrTrigger;
     [SerializeField] private Behaviour[] ladderComponentsToEnable;
 
+    [Header("Optional: trigger from code instead of an Inspector event")]
+    [SerializeField] private XRBaseInteractable leverInteractable;
+
     [Header("Optional Extra Actions")]
     [SerializeField] private UnityEvent onPowerTurnedOn;
 
     private bool isPowerOn;
     private bool targetPulledDown;
-    private Vector3 initialLocalEuler;
-    private float currentYAngle;
+    private float currentAngle;
 
-    void Awake()
+    void OnEnable()
     {
-        if (leverHandle != null)
-        {
-            initialLocalEuler = leverHandle.localEulerAngles;
-            currentYAngle = initialLocalEuler.y;
-        }
+        if (leverInteractable != null)
+            leverInteractable.selectEntered.AddListener(OnLeverSelected);
+    }
+
+    void OnDisable()
+    {
+        if (leverInteractable != null)
+            leverInteractable.selectEntered.RemoveListener(OnLeverSelected);
     }
 
     void Start()
@@ -41,15 +50,25 @@ public class TurbinePowerLever : MonoBehaviour
 
     void Update()
     {
-        if (leverHandle == null || !targetPulledDown) return;
+        if (!targetPulledDown || leverHandle == null || pivotPoint == null) return;
 
-        currentYAngle = Mathf.LerpAngle(currentYAngle, pulledDownYAngle, rotateSpeed * Time.deltaTime);
-        leverHandle.localEulerAngles = new Vector3(initialLocalEuler.x, currentYAngle, initialLocalEuler.z);
+        float next = Mathf.MoveTowards(currentAngle, pulledDownAngle, rotateSpeed * Time.deltaTime);
+        float step = next - currentAngle;
+        if (Mathf.Approximately(step, 0f)) return;
+
+        leverHandle.RotateAround(pivotPoint.position, pivotAxis.normalized, step);
+        currentAngle = next;
+    }
+
+    private void OnLeverSelected(SelectEnterEventArgs args)
+    {
+        PullLeverDown();
     }
 
     public void PullLeverDown()
     {
         if (isPowerOn) return;
+        Debug.Log("Lever pulled", this);
         targetPulledDown = true;
         SetPowerState(true, invokeEvent: true);
     }
@@ -59,51 +78,30 @@ public class TurbinePowerLever : MonoBehaviour
         isPowerOn = powerActive;
 
         if (directionalLight != null)
-        {
             directionalLight.enabled = !powerActive;
-        }
 
         if (smallIndicatorLights != null)
         {
             foreach (Light lightObj in smallIndicatorLights)
-            {
-                if (lightObj != null)
-                {
-                    lightObj.enabled = powerActive;
-                }
-            }
+                if (lightObj != null) lightObj.enabled = powerActive;
         }
 
         if (powerOnObjects != null)
         {
             foreach (GameObject obj in powerOnObjects)
-            {
-                if (obj != null)
-                {
-                    obj.SetActive(powerActive);
-                }
-            }
+                if (obj != null) obj.SetActive(powerActive);
         }
 
         if (ladderClimbZoneOrTrigger != null)
-        {
             ladderClimbZoneOrTrigger.SetActive(powerActive);
-        }
 
         if (ladderComponentsToEnable != null)
         {
             foreach (Behaviour comp in ladderComponentsToEnable)
-            {
-                if (comp != null)
-                {
-                    comp.enabled = powerActive;
-                }
-            }
+                if (comp != null) comp.enabled = powerActive;
         }
 
         if (powerActive && invokeEvent)
-        {
             onPowerTurnedOn?.Invoke();
-        }
     }
 }

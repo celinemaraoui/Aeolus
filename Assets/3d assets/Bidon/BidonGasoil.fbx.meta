@@ -3,7 +3,12 @@ guid: 59e961bca6aa89d47a8ee1a9cdec674b
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: muro
+    second: {fileID: 2100000, guid: 90626f14b398b7d4db0f9dc3c5fb4146, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
