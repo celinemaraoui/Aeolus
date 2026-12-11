@@ -31,6 +31,9 @@ public class ToolWheel : MonoBehaviour
     private int currentIndex = -1;
     private bool isOpen;
 
+    // The tool object currently in the hand (null if none). Other scripts can check this.
+    public GameObject CurrentTool => (tools != null && currentIndex >= 0 && currentIndex < tools.Length) ? tools[currentIndex].heldTool : null;
+
     void Awake()
     {
         BuildWheel();
@@ -57,10 +60,6 @@ public class ToolWheel : MonoBehaviour
     {
         if (Keyboard.current != null && Keyboard.current[testKey].wasPressedThisFrame)
             ToggleWheel();
-
-        for (int i = 0; i < tools.Length && i < 9; i++)
-            if (Keyboard.current != null && Keyboard.current[(Key)((int)Key.Digit1 + i)].wasPressedThisFrame)
-                Equip(i);
     }
 
     private void OnTogglePerformed(InputAction.CallbackContext ctx)
@@ -143,8 +142,6 @@ public class ToolWheel : MonoBehaviour
 
     public void Equip(int index)
     {
-        Debug.Log("Equip " + index);
-
         if (index < 0 || index >= tools.Length) return;
 
         bool sameTool = currentIndex == index;
