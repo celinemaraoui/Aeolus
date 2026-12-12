@@ -1,16 +1,16 @@
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.XR.Interaction.Toolkit;
-using UnityEngine.XR.Interaction.Toolkit.Interactables; 
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 public class TurbinePowerLever : MonoBehaviour
 {
     [Header("Lever Visuals")]
-    [SerializeField] private Transform leverHandle;   
-    [SerializeField] private Transform pivotPoint;    
-    [SerializeField] private Vector3 pivotAxis = Vector3.right; 
-    [SerializeField] private float pulledDownAngle = 45f;       
-    [SerializeField] private float rotateSpeed = 90f;           
+    [SerializeField] private Transform leverHandle;
+    [SerializeField] private Transform pivotPoint;
+    [SerializeField] private Vector3 pivotAxis = Vector3.right;
+    [SerializeField] private float pulledDownAngle = 45f;
+    [SerializeField] private float rotateSpeed = 90f;
 
     [Header("Lighting Control")]
     [SerializeField] private Light directionalLight;
@@ -21,12 +21,19 @@ public class TurbinePowerLever : MonoBehaviour
     [SerializeField] private GameObject ladderClimbZoneOrTrigger;
     [SerializeField] private Behaviour[] ladderComponentsToEnable;
 
+    [Header("Guidance")]
+    [SerializeField] private BlinkHighlight leverBlink;
+    [SerializeField] private BlinkHighlight ladderBlink;
+    [SerializeField, TextArea(1, 3)] private string startMessage = "Pull down the handle to unlock the ladder";
+    [SerializeField, TextArea(1, 3)] private string pulledMessage = "Climb the ladder";
+
     [Header("Optional: trigger from code instead of an Inspector event")]
     [SerializeField] private XRBaseInteractable leverInteractable;
 
     [Header("Optional Extra Actions")]
     [SerializeField] private UnityEvent onPowerTurnedOn;
 
+    private XRBaseInteractable ladderInteractable;
     private bool isPowerOn;
     private bool targetPulledDown;
     private float currentAngle;
@@ -41,11 +48,39 @@ public class TurbinePowerLever : MonoBehaviour
     {
         if (leverInteractable != null)
             leverInteractable.selectEntered.RemoveListener(OnLeverSelected);
+
+        if (ladderInteractable != null)
+            ladderInteractable.selectEntered.RemoveListener(OnLadderGrabbed);
     }
 
     void Start()
     {
         SetPowerState(false, invokeEvent: false);
+
+        if (leverBlink != null) leverBlink.SetBlinking(true);
+        if (ladderBlink != null) ladderBlink.SetBlinking(false);
+        FindLadderInteractable();
+        Say(startMessage);
+    }
+
+    private void FindLadderInteractable()
+    {
+        if (ladderComponentsToEnable == null) return;
+
+        foreach (Behaviour comp in ladderComponentsToEnable)
+        {
+            if (comp is XRBaseInteractable found)
+            {
+                ladderInteractable = found;
+                return;
+            }
+        }
+    }
+
+    private void OnLadderGrabbed(SelectEnterEventArgs args)
+    {
+        if (ladderBlink != null) ladderBlink.SetBlinking(false);
+        if (ladderInteractable != null) ladderInteractable.selectEntered.RemoveListener(OnLadderGrabbed);
     }
 
     void Update()
@@ -69,8 +104,31 @@ public class TurbinePowerLever : MonoBehaviour
     {
         if (isPowerOn) return;
         Debug.Log("Lever pulled", this);
+
+        if (leverBlink != null) leverBlink.SetBlinking(false);
+
+        if (ladderBlink != null)
+        {
+            ladderBlink.SetBlinking(true);
+            if (ladderInteractable != null)
+            {
+                ladderInteractable.selectEntered.RemoveListener(OnLadderGrabbed);
+                ladderInteractable.selectEntered.AddListener(OnLadderGrabbed);
+            }
+        }
+
+        Say(pulledMessage);
+
         targetPulledDown = true;
         SetPowerState(true, invokeEvent: true);
+    }
+
+    private void Say(string message)
+    {
+        if (string.IsNullOrEmpty(message)) return;
+
+        InstructionPanel panel = InstructionPanel.Instance;
+        if (panel != null) panel.Say(message);
     }
 
     public void SetPowerState(bool powerActive, bool invokeEvent = true)

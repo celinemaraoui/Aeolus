@@ -2,34 +2,32 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
 
-// Runs the whole repair: loosen bolt -> oil drains (bucket fills if placed under the spout) -> flush
-// -> tighten bolt -> refill from the container. Feedback is audio + particles. Reports 1 task to the
-// global GameProgressManager when finished. Put this on the Manager (or any empty object).
 public class RepairSequence : MonoBehaviour
 {
     private enum Step { Loosen, Drain, Flush, Tighten, Refill, Done }
 
     [Header("Parts")]
     [SerializeField] private DrainBolt drainBolt;
-    [SerializeField] private OilVessel bucketOil;          // OilVessel on the bucket (liquid mesh inside it)
+    [SerializeField] private OilVessel bucketOil;
     [SerializeField] private OilContainer oilContainer;
+    [SerializeField] private ToolWheel toolWheel;
 
     [Header("Bucket placement")]
-    [SerializeField] private Transform drainSpout;         // empty at the end of the side spout
-    [SerializeField] private Transform bucketMouth;        // empty at the centre of the bucket's opening (child of the bucket)
-    [SerializeField] private float catchRadius = 0.15f;    // how far off-centre the bucket can be
+    [SerializeField] private Transform drainSpout;
+    [SerializeField] private Transform bucketMouth;
+    [SerializeField] private float catchRadius = 0.15f;
     [SerializeField] private float maxDropBelowSpout = 1.5f;
-    [SerializeField] private float maxBucketAboveSpout = 0.4f; // the pipe end can sit inside the bucket, so the rim may be above it
-    [SerializeField] private bool requireBucketToDrain = false; // false: oil spills on the floor if there is no bucket
+    [SerializeField] private float maxBucketAboveSpout = 0.4f;
+    [SerializeField] private bool requireBucketToDrain = false;
 
     [Header("Effects")]
-    [SerializeField] private ParticleSystem drainParticles; // under the spout, pointing down, Play On Awake off
-    [SerializeField] private GameObject flushEffect;        // optional, disabled
-    [SerializeField] private ParticleSystem flushParticles; // clean fluid at the spout (blue / clear), Play On Awake off
-    [SerializeField] private bool flushNeedsButton = false; // true: player presses a flush button, false: flushes by itself
-    [SerializeField] private Key skipToRefillKey = Key.Digit9; // test shortcut: jumps straight to the refill step (set to None to disable)
-    [SerializeField] private Key flushTestKey = Key.F;      // press in the simulator instead of the button (only when Flush Needs Button is on)
-    [SerializeField] private GameObject flushButtonHint;    // optional glow/light on the button, shown while waiting
+    [SerializeField] private ParticleSystem drainParticles;
+    [SerializeField] private GameObject flushEffect;
+    [SerializeField] private ParticleSystem flushParticles;
+    [SerializeField] private bool flushNeedsButton = false;
+    [SerializeField] private Key skipToRefillKey = Key.Digit9;
+    [SerializeField] private Key flushTestKey = Key.F;
+    [SerializeField] private GameObject flushButtonHint;
 
     [Header("Timing")]
     [SerializeField] private float drainSeconds = 8f;
@@ -37,21 +35,40 @@ public class RepairSequence : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float bucketFullLevel = 0.9f;
 
     [Header("Audio (all optional)")]
-    [SerializeField] private AudioSource drainLoop;         // looping oil-flow sound, Play On Awake off
-    [SerializeField] private AudioSource sfx;               // plays the one-shot clips below
+    [SerializeField] private AudioSource drainLoop;
+    [SerializeField] private AudioSource sfx;
     [SerializeField] private AudioClip loosenedClip;
     [SerializeField] private AudioClip flushClip;
     [SerializeField] private AudioClip tightenedClip;
     [SerializeField] private AudioClip completeClip;
 
     [Header("Testing")]
-    [SerializeField] private bool debugLogs = true;         // prints each step and why the bucket is / is not counted
+    [SerializeField] private bool debugLogs = true;
+
+    [Header("Instructions and blinking (all optional)")]
+    [SerializeField] private InstructionPanel instructions;
+    [SerializeField] private BlinkHighlight bucketBlink;
+    [SerializeField] private BlinkHighlight boltBlink;
+    [SerializeField] private BlinkHighlight flushButtonBlink;
+    [SerializeField] private BlinkHighlight funnelBlink;
+    [SerializeField, TextArea(1, 3)] private string messageBucket = "Pick up the bucket and put it under the spout";
+    [SerializeField, TextArea(1, 3)] private string messageTakeWrench = "Press T to open the tool wheel and take the wrench";
+    [SerializeField, TextArea(1, 3)] private string messageApproachBolt = "Walk up to the red bolt";
+    [SerializeField, TextArea(1, 3)] private string messageSwing = "Grab the wrench and swing it around the bolt to loosen it";
+    [SerializeField, TextArea(1, 3)] private string messageDrain = "The oil is draining into the bucket";
+    [SerializeField, TextArea(1, 3)] private string messageFlushButton = "Press the flush button to flush the system";
+    [SerializeField, TextArea(1, 3)] private string messageFlushAuto = "Flushing the system";
+    [SerializeField, TextArea(1, 3)] private string messageTakeWrenchAgain = "Press T to open the tool wheel and take the wrench again";
+    [SerializeField, TextArea(1, 3)] private string messageTighten = "Use the wrench to tighten the bolt back in";
+    [SerializeField, TextArea(1, 3)] private string messageTakeBidon = "Press T to open the tool wheel and take the oil container";
+    [SerializeField, TextArea(1, 3)] private string messagePour = "Pour the oil into the funnel until the engine is full";
+    [SerializeField, TextArea(1, 3)] private string messageDone = "Repair complete! Check the screen and press DONE";
 
     [Header("Maintenance screen (task checklist + DONE button)")]
     [SerializeField] private NacelleMaintenanceUIController maintenanceUI;
-    [SerializeField] private int boltTaskIndex = 0;     // "Use the wrench to tighten the bolts"
-    [SerializeField] private int flushTaskIndex = 1;    // "Flush the system"
-    [SerializeField] private int refillTaskIndex = 2;   // "Refill the oil container"
+    [SerializeField] private int boltTaskIndex = 0;
+    [SerializeField] private int flushTaskIndex = 1;
+    [SerializeField] private int refillTaskIndex = 2;
 
     [Header("Game progress")]
     [SerializeField] private bool reportToGameProgress = true;
@@ -67,6 +84,9 @@ public class RepairSequence : MonoBehaviour
     private float timer;
     private float engineLevel = 1f;
     private bool flushRunning;
+    private string lastGuidance = "";
+    private bool lastInPlace;
+    private bool inPlaceLogged;
 
     void Start()
     {
@@ -130,7 +150,6 @@ public class RepairSequence : MonoBehaviour
             case Step.Flush:
                 if (!flushRunning)
                 {
-                    // waiting for the player to press the flush button
                     if (flushTestKey != Key.None && Keyboard.current != null && Keyboard.current[flushTestKey].wasPressedThisFrame)
                         BeginFlush();
                     break;
@@ -160,9 +179,115 @@ public class RepairSequence : MonoBehaviour
                 }
                 break;
         }
+
+        UpdateGuidance();
     }
 
-    // Testing shortcut: pretend loosen / drain / flush / tighten are all done.
+    private void UpdateGuidance()
+    {
+        bool started = maintenanceUI == null || maintenanceUI.InstructionsOpened;
+
+        bool bucketReady = BucketInPlace();
+        ToolWheel wheel = toolWheel != null ? toolWheel : (drainBolt != null ? drainBolt.Wheel : null);
+        bool wrenchReady = drainBolt != null && drainBolt.WrenchEquipped;
+        bool nearBolt = drainBolt != null && drainBolt.IsNear;
+        bool bidonReady = wheel == null || oilContainer == null || wheel.CurrentTool == oilContainer.gameObject;
+
+        string message = "";
+        bool bucketOn = false;
+        bool boltOn = false;
+        bool flushOn = false;
+        bool funnelOn = false;
+
+        if (started)
+        {
+            switch (step)
+            {
+                case Step.Loosen:
+                    if (!bucketReady)
+                    {
+                        message = messageBucket;
+                        bucketOn = true;
+                    }
+                    else if (!wrenchReady)
+                    {
+                        message = messageTakeWrench;
+                    }
+                    else if (!nearBolt)
+                    {
+                        message = messageApproachBolt;
+                        boltOn = true;
+                    }
+                    else
+                    {
+                        message = messageSwing;
+                        boltOn = true;
+                    }
+                    break;
+
+                case Step.Drain:
+                    message = bucketReady ? messageDrain : messageBucket;
+                    bucketOn = !bucketReady;
+                    break;
+
+                case Step.Flush:
+                    message = flushNeedsButton ? messageFlushButton : messageFlushAuto;
+                    flushOn = flushNeedsButton;
+                    break;
+
+                case Step.Tighten:
+                    if (!wrenchReady)
+                    {
+                        message = messageTakeWrenchAgain;
+                    }
+                    else if (!nearBolt)
+                    {
+                        message = messageApproachBolt;
+                        boltOn = true;
+                    }
+                    else
+                    {
+                        message = messageTighten;
+                        boltOn = true;
+                    }
+                    break;
+
+                case Step.Refill:
+                    if (!bidonReady)
+                    {
+                        message = messageTakeBidon;
+                    }
+                    else
+                    {
+                        message = messagePour;
+                        funnelOn = true;
+                    }
+                    break;
+
+                case Step.Done:
+                    message = messageDone;
+                    break;
+            }
+        }
+
+        SetBlink(bucketBlink, bucketOn);
+        SetBlink(boltBlink, boltOn);
+        SetBlink(flushButtonBlink, flushOn);
+        SetBlink(funnelBlink, funnelOn);
+
+        if (!string.IsNullOrEmpty(message) && message != lastGuidance)
+        {
+            lastGuidance = message;
+            InstructionPanel panel = instructions != null ? instructions : InstructionPanel.Instance;
+            if (panel != null) panel.Say(message);
+        }
+    }
+
+    private static void SetBlink(BlinkHighlight blink, bool on)
+    {
+        if (blink != null) blink.SetBlinking(on);
+    }
+
     private void SkipToRefill()
     {
         Debug.Log("RepairSequence: skipping to the refill step (test shortcut).", this);
@@ -214,9 +339,6 @@ public class RepairSequence : MonoBehaviour
         return sideways <= catchRadius && vertical <= maxBucketAboveSpout && vertical >= -maxDropBelowSpout;
     }
 
-    private bool lastInPlace;
-    private bool inPlaceLogged;
-
     private void LogBucket(bool inPlace, float sideways, float vertical)
     {
         if (!debugLogs) return;
@@ -235,7 +357,6 @@ public class RepairSequence : MonoBehaviour
         if (debugLogs) Debug.Log("RepairSequence: step = " + next, this);
     }
 
-    // Called by the flush button's Select Entered event.
     public void PressFlushButton()
     {
         if (step == Step.Flush && !flushRunning) BeginFlush();

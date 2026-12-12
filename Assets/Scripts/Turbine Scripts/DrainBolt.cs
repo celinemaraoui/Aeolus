@@ -1,52 +1,52 @@
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
-using UnityEngine.XR.Interaction.Toolkit.Interactables; // XRI 3.x (Unity 6)
-using UnityEngine.XR.Interaction.Toolkit.Interactors;   // XRI 3.x (Unity 6)
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
-// Step 10: loosen / tighten a bolt by swinging a wrench around it (like pulling a lever or the fridge handle).
-// Put this on the bolt object. The wrench that lies on the bolt is a CHILD of the turning bolt mesh,
-// has a collider + XR Simple Interactable, and starts disabled. It appears when the player has the
-// wrench equipped (tool wheel) and walks up to the bolt.
 public class DrainBolt : MonoBehaviour
 {
     private enum Mode { None, Loosen, Tighten }
 
     [Header("Bolt")]
-    [SerializeField] private Transform boltVisual;                    // the mesh that turns (pivot at the bolt centre)
-    [SerializeField] private Vector3 turnAxisLocal = Vector3.up;      // bolt axis, pointing OUT of the engine (cylinder = green Y)
-    [SerializeField] private float degreesToRemove = 720f;            // total turning to fully loosen
-    [SerializeField] private float travelDistance = 0.02f;            // how far it backs out (parent local units)
-    [SerializeField] private bool invertDirection;                    // tick if the turn direction feels wrong
+    [SerializeField] private Transform boltVisual;
+    [SerializeField] private Vector3 turnAxisLocal = Vector3.up;
+    [SerializeField] private float degreesToRemove = 720f;
+    [SerializeField] private float travelDistance = 0.02f;
+    [SerializeField] private bool invertDirection;
 
     [Header("Wrench")]
-    [SerializeField] private ToolWheel toolWheel;                     // your tool wheel
-    [SerializeField] private GameObject requiredTool;                 // the standing wrench in the hand (tool wheel entry)
-    [SerializeField] private GameObject wrenchOnBolt;                 // the laying wrench, child of Bolt Visual, disabled
-    [SerializeField] private XRBaseInteractable wrenchInteractable;   // XR Simple Interactable on the laying wrench
-    [SerializeField] private float showRange = 1.5f;                  // appears when your head is this close
+    [SerializeField] private ToolWheel toolWheel;
+    [SerializeField] private GameObject requiredTool;
+    [SerializeField] private GameObject wrenchOnBolt;
+    [SerializeField] private XRBaseInteractable wrenchInteractable;
+    [SerializeField] private float showRange = 1.5f;
     [SerializeField] private bool hideHeldToolWhenNear = true;
 
     [Header("Audio (optional)")]
-    [SerializeField] private AudioSource turnAudio;                   // looping ratchet / creak sound, Play On Awake off
+    [SerializeField] private AudioSource turnAudio;
 
     [Header("Testing")]
-    [SerializeField] private bool startInLoosenMode = true;           // lets the bolt work even if RepairSequence is missing/broken
-    [SerializeField] private bool debugLogs = true;                   // prints why the laying wrench is / is not showing
+    [SerializeField] private bool startInLoosenMode = true;
+    [SerializeField] private bool debugLogs = true;
 
     [Header("Simulator fallback (no hand swinging)")]
     [SerializeField] private bool allowKeyboard = true;
-    [SerializeField] private Key loosenKey = Key.J;                   // arrow keys turn the simulator camera, so J / K
+    [SerializeField] private Key loosenKey = Key.J;
     [SerializeField] private Key tightenKey = Key.K;
     [SerializeField] private float keyboardDegreesPerSecond = 120f;
 
     public UnityEvent onFullyLoosened;
     public UnityEvent onFullyTightened;
 
-    public float LooseProgress => degreesToRemove > 0f ? turned / degreesToRemove : 0f; // 0 tight .. 1 loose
+    public bool WrenchEquipped => IsWrenchEquipped();
+    public bool IsNear => wasNear;
+    public ToolWheel Wheel => toolWheel;
+
+    public float LooseProgress => degreesToRemove > 0f ? turned / degreesToRemove : 0f;
 
     private Mode mode = Mode.None;
-    private float turned;            // 0 = fully tight, degreesToRemove = fully loose
+    private float turned;
     private Vector3 startLocalPos;
     private Quaternion startLocalRot;
     private Vector3 lastDirection;
@@ -71,7 +71,6 @@ public class DrainBolt : MonoBehaviour
             mode = Mode.Loosen;
     }
 
-    // Testing shortcut: put the bolt straight back to fully tight and stop it turning.
     public void SkipToTight()
     {
         turned = 0f;
@@ -95,7 +94,6 @@ public class DrainBolt : MonoBehaviour
         float loosenDelta = 0f;
         bool ready = IsWrenchEquipped() && wasNear;
 
-        // Swing the wrench around the bolt with the hand
         if (ready && wrenchInteractable != null && wrenchInteractable.isSelected)
         {
             IXRSelectInteractor interactor = wrenchInteractable.firstInteractorSelecting;
@@ -122,7 +120,6 @@ public class DrainBolt : MonoBehaviour
             wasSelected = false;
         }
 
-        // Keyboard fallback for the XR Device Simulator
         if (ready && allowKeyboard && Keyboard.current != null)
         {
             float k = 0f;
@@ -157,7 +154,6 @@ public class DrainBolt : MonoBehaviour
         return requiredTool == null || requiredTool.activeInHierarchy;
     }
 
-    // Shows the laying wrench on the bolt when the wrench is equipped and the player is close.
     private void UpdateWrenchVisibility()
     {
         Camera cam = Camera.main;

@@ -26,6 +26,11 @@ public class WarehouseUIManager : MonoBehaviour
     [SerializeField] private int totalToolsRequired = 5;
     private int toolsCollected = 0;
 
+    public event System.Action ToolsListShown;
+    public event System.Action AllToolsCollected;
+    public event System.Action DonePressed;
+    public event System.Action BoxDelivered;
+
     [Header("Next Scene Transition (Optional Fallback)")]
     [SerializeField] private bool loadOceanSceneOnDelivery = false;
     [SerializeField] private string oceanCutsceneSceneName = "Vessel";
@@ -54,29 +59,39 @@ public class WarehouseUIManager : MonoBehaviour
             }
 
             Debug.Log("Warehouse Task Complete: Tool list checked.");
+
+            ToolsListShown?.Invoke();
+
+            if (toolsCollected >= totalToolsRequired)
+                FinishToolCollection();
         }
     }
 
     public void CompleteTask()
     {
-        if (currentStage == WarehouseStage.Stage2_CollectTools)
+        if (currentStage == WarehouseStage.Stage2_ShowTools || currentStage == WarehouseStage.Stage2_CollectTools)
         {
             toolsCollected++;
             Debug.Log($"Tool collected: {toolsCollected}/{totalToolsRequired}");
 
-            if (toolsCollected >= totalToolsRequired)
-            {
-                currentStage = WarehouseStage.Stage2_WaitForDone;
-
-                if (GameProgressManager.Instance != null)
-                {
-                    GameProgressManager.Instance.CompleteTask();
-                }
-
-                if (doneButton != null) doneButton.SetActive(true);
-                Debug.Log("Warehouse Task Complete: All tools packed! 'Done' button unlocked.");
-            }
+            if (toolsCollected >= totalToolsRequired && currentStage == WarehouseStage.Stage2_CollectTools)
+                FinishToolCollection();
         }
+    }
+
+    private void FinishToolCollection()
+    {
+        currentStage = WarehouseStage.Stage2_WaitForDone;
+
+        if (GameProgressManager.Instance != null)
+        {
+            GameProgressManager.Instance.CompleteTask();
+        }
+
+        if (doneButton != null) doneButton.SetActive(true);
+        Debug.Log("Warehouse Task Complete: All tools packed! 'Done' button unlocked.");
+
+        AllToolsCollected?.Invoke();
     }
 
     public void OnDoneButtonPressed()
@@ -89,6 +104,8 @@ public class WarehouseUIManager : MonoBehaviour
             if (doneButton != null) doneButton.SetActive(false);
             if (takeBoxToDropOffPanel != null) takeBoxToDropOffPanel.SetActive(true);
             if (dropOffZoneObject != null) dropOffZoneObject.SetActive(true);
+
+            DonePressed?.Invoke();
         }
     }
 
@@ -104,6 +121,8 @@ public class WarehouseUIManager : MonoBehaviour
             }
 
             Debug.Log("Warehouse Task Complete: Box delivered to drop-off zone.");
+
+            BoxDelivered?.Invoke();
 
             if (loadOceanSceneOnDelivery && !string.IsNullOrWhiteSpace(oceanCutsceneSceneName))
             {

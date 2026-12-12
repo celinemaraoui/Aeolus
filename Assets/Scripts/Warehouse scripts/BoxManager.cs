@@ -17,6 +17,10 @@ public class BoxManager : MonoBehaviour
     [Header("Detection Settings")]
     [SerializeField] private string toolTag = "Tool";
 
+    public event System.Action<int> ToolPlaced;
+    public event System.Action AllToolsPlaced;
+    public int ToolsCollected => currentToolsCollected;
+
     void Start()
     {
         if (grabInteractable == null)
@@ -38,7 +42,7 @@ public class BoxManager : MonoBehaviour
 
         IndividualToolUI individualToolUI = other.GetComponentInParent<IndividualToolUI>();
 
-        if (other.CompareTag(toolTag) || individualToolUI != null)
+        if (individualToolUI != null || (!string.IsNullOrEmpty(toolTag) && other.CompareTag(toolTag)))
         {
             if (individualToolUI != null)
                 individualToolUI.ForceHidePopup();
@@ -62,6 +66,8 @@ public class BoxManager : MonoBehaviour
             warehouseUIManager.CompleteTask();
         }
 
+        ToolPlaced?.Invoke(currentToolsCollected);
+
         if (currentToolsCollected >= totalToolsRequired)
         {
             UnlockBoxPickup();
@@ -79,5 +85,6 @@ public class BoxManager : MonoBehaviour
             glowingOutlineVisual.SetActive(true);
 
         Debug.Log("All tools collected! Box is now unlocked and ready to pick up.");
+        AllToolsPlaced?.Invoke();
     }
 }

@@ -13,7 +13,6 @@ Material:
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
   m_InvalidKeywords:
-  - _BOTTOM_DISTORT
   - _CAUSTICS_ON
   - _CRESTGLOW_ON
   - _FOAM_ON
@@ -89,7 +88,7 @@ Material:
     - _FoamShorelineBoost: 0.622
     - _FresnelBias: 2
     - _FresnelPower: 0.7
-    - _GerstnerWave: 1
+    - _GerstnerWave: 0
     - _MicroNormal: 0
     - _NormalBlend: 1
     - _NormalPerturb: 1

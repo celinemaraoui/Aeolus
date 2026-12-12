@@ -96,6 +96,14 @@ public class GameProgressManager : MonoBehaviour
         isTimerRunning = running;
     }
 
+    public void RebindHud()
+    {
+        timerText = null;
+        tasksText = null;
+        BindSceneHUDReferences();
+        RefreshHUD();
+    }
+
     public int GetTasksRemaining() => tasksRemaining;
     public float GetTimeRemaining() => timeRemaining;
 

@@ -5,62 +5,89 @@ using UnityEngine.UI;
 public class NacelleMaintenanceUIController : MonoBehaviour
 {
     [Header("Panels (In Order)")]
-    [SerializeField] private GameObject introPanel;               // STAGE 3: BASE
-    [SerializeField] private GameObject safetyProtocolPanel;      // SAFETY PROTOCOL
-    [SerializeField] private GameObject structureMaintenancePanel;// STRUCTURE MAINTENANCE
-    [SerializeField] private GameObject maintenanceCompletedPanel;// MAINTENANCE COMPLETED
+    [SerializeField] private GameObject introPanel;
+    [SerializeField] private GameObject safetyProtocolPanel;
+    [SerializeField] private GameObject structureMaintenancePanel;
+    [SerializeField] private GameObject maintenanceCompletedPanel;
 
     [Header("Structure Maintenance Tasks & DONE Button")]
     [SerializeField] private GameObject doneButtonObject;
     [SerializeField] private Image[] taskCheckIndicators;
     [SerializeField] private Color incompleteTaskColor = new Color(0.85f, 0.55f, 0.15f, 1f);
     [SerializeField] private Color completedTaskColor = new Color(0.2f, 0.8f, 0.35f, 1f);
-    [SerializeField] private int totalRequiredTasks = 3; // 0: Wrench bolts, 1: Flush system, 2: Refill oil
+    [SerializeField] private int totalRequiredTasks = 3;
+
+    [Header("Instructions (shown in the Objective text)")]
+    [SerializeField, TextArea(1, 3)] private string messageIntro = "Press MAINTENANCE on the screen to start";
+    [SerializeField, TextArea(1, 3)] private string messageSafety = "Read the safety protocol on the screen then press GET INSTRUCTIONS";
+    [SerializeField, TextArea(1, 3)] private string messageCompleted = "Maintenance completed. Press GO to return to the wind turbine tour";
+
+    [Header("Buttons (optional: connects the clicks from code if the OnClick events are broken)")]
+    [SerializeField] private Button maintenanceButton;
+    [SerializeField] private Button getInstructionsButton;
+    [SerializeField] private Button doneClickButton;
+    [SerializeField] private Button goButton;
 
     [Header("Return Scene")]
     [SerializeField] private string windTourSceneName = "InsideWindTour";
 
     private bool[] taskCompleted;
 
+    public bool InstructionsOpened { get; private set; }
+
     private void Awake()
     {
         taskCompleted = new bool[totalRequiredTasks];
+
+        if (maintenanceButton != null) maintenanceButton.onClick.AddListener(OnMaintenanceButtonPressed);
+        if (getInstructionsButton != null) getInstructionsButton.onClick.AddListener(OnGetInstructionsPressed);
+        if (doneClickButton != null) doneClickButton.onClick.AddListener(OnDoneButtonPressed);
+        if (goButton != null) goButton.onClick.AddListener(OnGoButtonPressed);
     }
 
     private void Start()
     {
+        InstructionsOpened = false;
         ResetAllTasks();
         ShowIntroPanel();
+        Say(messageIntro);
     }
 
-    // --- Button Hookups ---
+    private void Say(string message)
+    {
+        if (string.IsNullOrEmpty(message)) return;
+
+        InstructionPanel panel = InstructionPanel.Instance;
+        if (panel != null) panel.Say(message);
+    }
 
     public void ShowIntroPanel()
     {
         SetActivePanel(introPanel);
     }
 
-    // Hook to MAINTENANCE button on Intro Panel
     public void OnMaintenanceButtonPressed()
     {
+        Debug.Log("NacelleMaintenanceUIController: MAINTENANCE button pressed.", this);
         SetActivePanel(safetyProtocolPanel);
+        Say(messageSafety);
     }
 
-    // Hook to GET INSTRUCTIONS button on Safety Protocol Panel
     public void OnGetInstructionsPressed()
     {
+        Debug.Log("NacelleMaintenanceUIController: GET INSTRUCTIONS button pressed.", this);
         SetActivePanel(structureMaintenancePanel);
         UpdateDoneButtonVisibility();
+        InstructionsOpened = true;
     }
 
-    // Hook to DONE button on Structure Maintenance Panel
     public void OnDoneButtonPressed()
     {
         if (!AreAllTasksComplete()) return;
         SetActivePanel(maintenanceCompletedPanel);
+        Say(messageCompleted);
     }
 
-    // Hook to GO button on Maintenance Completed Panel
     public void OnGoButtonPressed()
     {
         if (!string.IsNullOrEmpty(windTourSceneName))
@@ -68,8 +95,6 @@ public class NacelleMaintenanceUIController : MonoBehaviour
             SceneManager.LoadScene(windTourSceneName);
         }
     }
-
-    // --- Repair Task Progress (Call from your repair scripts) ---
 
     public void CompleteTask(int taskIndex)
     {

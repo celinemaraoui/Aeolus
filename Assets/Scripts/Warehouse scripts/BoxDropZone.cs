@@ -18,7 +18,7 @@ public class BoxDropZone : MonoBehaviour
     {
         if (hasTriggeredTransition) return;
 
-        if (other.CompareTag(boxTag) || other.GetComponent<BoxManager>() != null)
+        if (other.GetComponent<BoxManager>() != null || (!string.IsNullOrEmpty(boxTag) && other.CompareTag(boxTag)))
         {
             hasTriggeredTransition = true;
             Debug.Log($"Box delivered! Loading scene: {VesselSceneName}");

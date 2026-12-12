@@ -21,6 +21,15 @@ public class BoatCutsceneController : MonoBehaviour
     [SerializeField] private float pitchAngle = 3f;
     [SerializeField] private float rollAngle = 4f;
 
+    [Header("Ride The Ocean Waves")]
+    [SerializeField] private OceanWaves oceanWaves;
+    [SerializeField] private float oceanBowOffset = 6f;
+    [SerializeField] private float oceanHalfWidth = 2f;
+    [SerializeField, Range(0f, 1.5f)] private float oceanRideStrength = 0.5f;
+    [SerializeField] private float oceanMaxHeave = 0.3f;
+    [SerializeField] private float oceanMaxTilt = 1.5f;
+    [SerializeField] private float oceanSmoothTime = 1.2f;
+
     [Header("Water Splash on Dip")]
     [SerializeField] private ParticleSystem[] splashParticles;
     [SerializeField] private float dipThreshold = -0.25f;
@@ -40,14 +49,16 @@ public class BoatCutsceneController : MonoBehaviour
     [SerializeField] private bool snapBoatToTargetOnSkip = true;
 
     [Header("Optional Scene Transition")]
-    [SerializeField] private bool loadSceneOnArrival = false;
-    [SerializeField] private string nextSceneName = "Turbine";
+    [SerializeField] private bool loadSceneOnArrival = true;
+    [SerializeField] private string nextSceneName = "InsideWindTour";
+    [SerializeField] private float sceneLoadDelaySeconds = 5f;
 
     private bool isCutsceneRunning;
     private bool skipRequested;
     private float baseY;
     private float lastSplashTime = -99f;
     private bool wasBelowDipThreshold;
+    private Coroutine delayedSceneLoadCoroutine;
 
     void Start()
     {
@@ -57,6 +68,14 @@ public class BoatCutsceneController : MonoBehaviour
 
     void Update()
     {
+#if ENABLE_INPUT_SYSTEM
+        if (Keyboard.current != null && Keyboard.current.lKey.wasPressedThisFrame)
+        {
+            PlaySplashes();
+            Debug.Log("BoatCutsceneController: test splash played on " + (splashParticles != null ? splashParticles.Length : 0) + " particle systems.");
+        }
+#endif
+
         if (!isCutsceneRunning || !allowSkipWithO) return;
 
         if (PressedSkipKey())
@@ -88,6 +107,12 @@ public class BoatCutsceneController : MonoBehaviour
         isCutsceneRunning = true;
         skipRequested = false;
         baseY = transform.position.y;
+
+        if (delayedSceneLoadCoroutine != null)
+        {
+            StopCoroutine(delayedSceneLoadCoroutine);
+            delayedSceneLoadCoroutine = null;
+        }
 
         if (keepPlayerParentedToBoat && playerRig != null && seatOrDeckAnchor != null)
         {
@@ -151,20 +176,58 @@ public class BoatCutsceneController : MonoBehaviour
         {
             lastSplashTime = Time.time;
 
-            if (splashParticles != null)
-            {
-                foreach (ParticleSystem ps in splashParticles)
-                {
-                    if (ps != null)
-                    {
-                        ps.Play();
-                    }
-                }
-            }
+            PlaySplashes();
+            Debug.Log("BoatCutsceneController: splash triggered, height offset " + yOffset.ToString("F2"));
         }
 
         wasBelowDipThreshold = isBelowThreshold;
     }
+
+    private void PlaySplashes()
+    {
+        if (splashParticles == null) return;
+
+        foreach (ParticleSystem ps in splashParticles)
+        {
+            if (ps != null) ps.Play();
+        }
+    }
+
+    private void SampleOcean(Quaternion heading, out float yOffset, out float pitch, out float roll)
+    {
+        Vector3 p = transform.position;
+        Vector3 forward = heading * Vector3.forward;
+        Vector3 right = heading * Vector3.right;
+
+        float centre = oceanWaves.SampleHeight(p);
+        float bow = oceanWaves.SampleHeight(p + forward * oceanBowOffset);
+        float stern = oceanWaves.SampleHeight(p - forward * oceanBowOffset);
+        float left = oceanWaves.SampleHeight(p - right * oceanHalfWidth);
+        float rightSide = oceanWaves.SampleHeight(p + right * oceanHalfWidth);
+
+        float rawHeave = (centre - oceanWaves.transform.position.y) * oceanRideStrength;
+        float rawPitch = -Mathf.Atan2(bow - stern, oceanBowOffset * 2f) * Mathf.Rad2Deg * oceanRideStrength;
+        float rawRoll = Mathf.Atan2(rightSide - left, oceanHalfWidth * 2f) * Mathf.Rad2Deg * oceanRideStrength;
+
+        rawHeave = Mathf.Clamp(rawHeave, -oceanMaxHeave, oceanMaxHeave);
+        rawPitch = Mathf.Clamp(rawPitch, -oceanMaxTilt, oceanMaxTilt);
+        rawRoll = Mathf.Clamp(rawRoll, -oceanMaxTilt, oceanMaxTilt);
+
+        smoothHeave = Mathf.SmoothDamp(smoothHeave, rawHeave, ref heaveVelocity, oceanSmoothTime);
+        smoothPitch = Mathf.SmoothDamp(smoothPitch, rawPitch, ref pitchVelocity, oceanSmoothTime);
+        smoothRoll = Mathf.SmoothDamp(smoothRoll, rawRoll, ref rollVelocity, oceanSmoothTime);
+
+        yOffset = smoothHeave;
+        pitch = smoothPitch;
+        roll = smoothRoll;
+    }
+
+    private float smoothHeave;
+    private float smoothPitch;
+    private float smoothRoll;
+    private float heaveVelocity;
+    private float pitchVelocity;
+    private float rollVelocity;
 
     private IEnumerator MoveBoatRoutine()
     {
@@ -194,9 +257,20 @@ public class BoatCutsceneController : MonoBehaviour
             if (enableWaveMotion)
             {
                 waveTime += Time.deltaTime * bobFrequency;
-                float yOffset = Mathf.Sin(waveTime) * bobHeight;
-                float pitch = Mathf.Sin(waveTime * 0.85f) * pitchAngle;
-                float roll = Mathf.Cos(waveTime * 0.7f) * rollAngle;
+                float yOffset;
+                float pitch;
+                float roll;
+
+                if (oceanWaves != null)
+                {
+                    SampleOcean(currentHeadingRot, out yOffset, out pitch, out roll);
+                }
+                else
+                {
+                    yOffset = Mathf.Sin(waveTime) * bobHeight;
+                    pitch = Mathf.Sin(waveTime * 0.85f) * pitchAngle;
+                    roll = Mathf.Cos(waveTime * 0.7f) * rollAngle;
+                }
 
                 Vector3 pos = transform.position;
                 pos.y = baseY + yOffset;
@@ -235,6 +309,19 @@ public class BoatCutsceneController : MonoBehaviour
         isCutsceneRunning = false;
 
         if (loadSceneOnArrival && !string.IsNullOrEmpty(nextSceneName))
+        {
+            delayedSceneLoadCoroutine = StartCoroutine(LoadNextSceneAfterDelay());
+        }
+    }
+
+    private IEnumerator LoadNextSceneAfterDelay()
+    {
+        if (sceneLoadDelaySeconds > 0f)
+        {
+            yield return new WaitForSeconds(sceneLoadDelaySeconds);
+        }
+
+        if (!string.IsNullOrEmpty(nextSceneName))
         {
             SceneManager.LoadScene(nextSceneName);
         }

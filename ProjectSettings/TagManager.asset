@@ -8,6 +8,7 @@ TagManager:
   - ToolItem
   - WarehouseDropOff
   - Box
+  - Tool
   layers:
   - Default
   - TransparentFX
