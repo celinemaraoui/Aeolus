@@ -5034,6 +5034,7 @@ MonoBehaviour:
   doneClickButton: {fileID: 1312346105}
   goButton: {fileID: 1054364227}
   windTourSceneName: InsideWindTour
+  advanceKey: 2
 --- !u!4 &55044983
 Transform:
   m_ObjectHideFlags: 0
@@ -5061,11 +5062,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: de650050ea8d5f34998f88d5382fd94a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameProgressManager
-  totalGameTasks: 5
-  timeRemaining: 180
+  totalGameTasks: 7
+  timeRemaining: 300
   isTimerRunning: 1
-  timerText: {fileID: 0}
-  tasksText: {fileID: 0}
+  timerText: {fileID: 3790053989386699196}
+  tasksText: {fileID: 7557503426788460278}
   timerObjectName: Timer
   tasksObjectName: Tasks
 --- !u!1 &247284272
@@ -5610,6 +5611,17 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 07add0446448bf9428db549c5fa1880a, type: 3}
   m_PrefabInstance: {fileID: 1797069545}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &717954441 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2734315883792958320, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
+  m_PrefabInstance: {fileID: 1053058520}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c416f1a5c494e224fb5564fd1362b50d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!4 &799577108 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1767192434, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
@@ -20607,6 +20619,7 @@ GameObject:
   m_Component:
   - component: {fileID: 575503791564440006}
   - component: {fileID: 2942323991863150723}
+  - component: {fileID: 7794150494134862797}
   - component: {fileID: 2165189401067582109}
   - component: {fileID: 4892105676660180028}
   m_Layer: 0
@@ -20616,6 +20629,26 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &7794150494134862797
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7794150494134862796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9b3d17eeb2e6bc47ada81d8f7f638d8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.Gaze.XRGazeAssistance
+  m_GazeInteractor: {fileID: 717954441}
+  m_FallbackDivergence: 60
+  m_HideCursorWithNoActiveRays: 1
+  m_RayInteractors: []
+  m_AimAssistRequiredAngle: 30
+  m_AimAssistRequiredSpeed: 0.25
+  m_AimAssistPercent: 0.8
+  m_AimAssistMaxSpeedPercent: 10
 --- !u!33 &7797641302665866889
 MeshFilter:
   m_ObjectHideFlags: 0

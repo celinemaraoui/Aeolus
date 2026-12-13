@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -31,7 +32,11 @@ public class NacelleMaintenanceUIController : MonoBehaviour
     [Header("Return Scene")]
     [SerializeField] private string windTourSceneName = "InsideWindTour";
 
+    [Header("Keyboard Fallback")]
+    [SerializeField] private Key advanceKey = Key.Enter;
+
     private bool[] taskCompleted;
+    private int stage;
 
     public bool InstructionsOpened { get; private set; }
 
@@ -47,10 +52,22 @@ public class NacelleMaintenanceUIController : MonoBehaviour
 
     private void Start()
     {
+        stage = 0;
         InstructionsOpened = false;
         ResetAllTasks();
         ShowIntroPanel();
         Say(messageIntro);
+    }
+
+    private void Update()
+    {
+        if (Keyboard.current == null) return;
+        if (!Keyboard.current[advanceKey].wasPressedThisFrame) return;
+
+        if (stage == 0) OnMaintenanceButtonPressed();
+        else if (stage == 1) OnGetInstructionsPressed();
+        else if (stage == 2) OnDoneButtonPressed();
+        else if (stage == 3) OnGoButtonPressed();
     }
 
     private void Say(string message)
@@ -69,6 +86,7 @@ public class NacelleMaintenanceUIController : MonoBehaviour
     public void OnMaintenanceButtonPressed()
     {
         Debug.Log("NacelleMaintenanceUIController: MAINTENANCE button pressed.", this);
+        stage = 1;
         SetActivePanel(safetyProtocolPanel);
         Say(messageSafety);
     }
@@ -76,6 +94,7 @@ public class NacelleMaintenanceUIController : MonoBehaviour
     public void OnGetInstructionsPressed()
     {
         Debug.Log("NacelleMaintenanceUIController: GET INSTRUCTIONS button pressed.", this);
+        stage = 2;
         SetActivePanel(structureMaintenancePanel);
         UpdateDoneButtonVisibility();
         InstructionsOpened = true;
@@ -84,6 +103,7 @@ public class NacelleMaintenanceUIController : MonoBehaviour
     public void OnDoneButtonPressed()
     {
         if (!AreAllTasksComplete()) return;
+        stage = 3;
         SetActivePanel(maintenanceCompletedPanel);
         Say(messageCompleted);
     }

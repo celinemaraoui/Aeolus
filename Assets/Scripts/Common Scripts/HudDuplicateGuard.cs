@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class HudDuplicateGuard : MonoBehaviour
 {
@@ -88,6 +89,26 @@ public class HudDuplicateGuard : MonoBehaviour
                 changed = true;
             }
         }
+
+        int silenced = 0;
+        Canvas[] canvases = FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        foreach (Canvas c in canvases)
+        {
+            if (c == null || !c.isRootCanvas || c.renderMode == RenderMode.WorldSpace) continue;
+            if (c.name.Contains("Simulator")) continue;
+
+            GraphicRaycaster[] raycasters = c.GetComponents<GraphicRaycaster>();
+            foreach (GraphicRaycaster gr in raycasters)
+            {
+                if (gr.enabled)
+                {
+                    gr.enabled = false;
+                    silenced++;
+                }
+            }
+        }
+
+        Debug.Log("HudDuplicateGuard: switched off " + silenced + " screen-space raycaster(s) so the HUD cannot block VR clicks.");
 
         if (changed && GameProgressManager.Instance != null)
             GameProgressManager.Instance.RebindHud();
