@@ -2,36 +2,35 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// Radial tool wheel for VR. Opens in front of the player's head, builds one button per tool
-// in a circle, and equips the chosen tool (shows it in the hand). Click the same tool again to holster it.
 public class ToolWheel : MonoBehaviour
 {
     [System.Serializable]
     public class ToolEntry
     {
         public string toolName;
-        public Sprite icon;          // picture shown on the wheel
-        public GameObject heldTool;  // the tool object under the hand, disabled by default
+        public Sprite icon;
+        public GameObject heldTool;
     }
 
     [Header("Tools")]
     [SerializeField] private ToolEntry[] tools;
 
     [Header("Wheel")]
-    [SerializeField] private GameObject wheelCanvas;   // World Space canvas (XR UI Canvas), NOT the object this script is on
-    [SerializeField] private Transform head;           // Main Camera inside the XR Origin
+    [SerializeField] private GameObject wheelCanvas;
+    [SerializeField] private Transform head;
     [SerializeField] private float distanceFromHead = 0.6f;
-    [SerializeField] private float radius = 120f;      // canvas units (canvas scale 0.001 -> 120 = 12 cm)
+    [SerializeField] private float radius = 120f;
     [SerializeField] private float buttonSize = 90f;
 
     [Header("Input")]
-    [SerializeField] private InputActionReference toggleAction; // e.g. left controller Primary Button / Menu
-    [SerializeField] private Key testKey = Key.T;               // keyboard shortcut for testing in the simulator
+    [SerializeField] private InputActionReference toggleAction;
+    [SerializeField] private Key testKey = Key.T;
 
     private int currentIndex = -1;
     private bool isOpen;
+    private float lastToggleTime = -10f;
+    private InputAction builtInToggle;
 
-    // The tool object currently in the hand (null if none). Other scripts can check this.
     public GameObject CurrentTool => (tools != null && currentIndex >= 0 && currentIndex < tools.Length) ? tools[currentIndex].heldTool : null;
 
     void Awake()
@@ -48,12 +47,25 @@ public class ToolWheel : MonoBehaviour
             toggleAction.action.Enable();
             toggleAction.action.performed += OnTogglePerformed;
         }
+
+        builtInToggle = new InputAction("ToolWheelToggle", InputActionType.Button);
+        builtInToggle.AddBinding("<XRController>{LeftHand}/{PrimaryButton}");
+        builtInToggle.performed += OnTogglePerformed;
+        builtInToggle.Enable();
     }
 
     void OnDisable()
     {
         if (toggleAction != null)
             toggleAction.action.performed -= OnTogglePerformed;
+
+        if (builtInToggle != null)
+        {
+            builtInToggle.performed -= OnTogglePerformed;
+            builtInToggle.Disable();
+            builtInToggle.Dispose();
+            builtInToggle = null;
+        }
     }
 
     void Update()
@@ -69,6 +81,8 @@ public class ToolWheel : MonoBehaviour
 
     public void ToggleWheel()
     {
+        if (Time.unscaledTime - lastToggleTime < 0.3f) return;
+        lastToggleTime = Time.unscaledTime;
         SetOpen(!isOpen);
     }
 
@@ -99,7 +113,7 @@ public class ToolWheel : MonoBehaviour
         int count = tools.Length;
         for (int i = 0; i < count; i++)
         {
-            int index = i; // captured for the click callback
+            int index = i;
 
             GameObject buttonObj = new GameObject(tools[i].toolName + " Button",
                 typeof(RectTransform), typeof(Image), typeof(Button));
@@ -108,7 +122,6 @@ public class ToolWheel : MonoBehaviour
             RectTransform rt = buttonObj.GetComponent<RectTransform>();
             rt.sizeDelta = new Vector2(buttonSize, buttonSize);
 
-            // First tool at the top, then clockwise.
             float angle = (90f - i * 360f / count) * Mathf.Deg2Rad;
             rt.anchoredPosition = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
 
@@ -136,7 +149,7 @@ public class ToolWheel : MonoBehaviour
             Image icon = iconObj.GetComponent<Image>();
             icon.sprite = tools[i].icon;
             icon.preserveAspect = true;
-            icon.raycastTarget = false; // let clicks hit the button, not the icon
+            icon.raycastTarget = false;
         }
     }
 
@@ -154,7 +167,7 @@ public class ToolWheel : MonoBehaviour
         }
         else
         {
-            currentIndex = -1; // clicked the equipped tool again: holster it
+            currentIndex = -1;
         }
 
         SetOpen(false);

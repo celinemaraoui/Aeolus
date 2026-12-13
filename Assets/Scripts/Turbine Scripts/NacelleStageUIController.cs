@@ -98,12 +98,14 @@ public class NacelleMaintenanceUIController : MonoBehaviour
         SetActivePanel(structureMaintenancePanel);
         UpdateDoneButtonVisibility();
         InstructionsOpened = true;
+        if (GameProgressManager.Instance != null) GameProgressManager.Instance.CompleteTaskOnce("NacelleInstructions");
     }
 
     public void OnDoneButtonPressed()
     {
         if (!AreAllTasksComplete()) return;
         stage = 3;
+        if (GameProgressManager.Instance != null) GameProgressManager.Instance.CompleteTaskOnce("NacelleDone");
         SetActivePanel(maintenanceCompletedPanel);
         Say(messageCompleted);
     }
@@ -112,6 +114,7 @@ public class NacelleMaintenanceUIController : MonoBehaviour
     {
         if (!string.IsNullOrEmpty(windTourSceneName))
         {
+            TurbinePowerLever.ReturningFromMaintenance = true;
             SceneManager.LoadScene(windTourSceneName);
         }
     }

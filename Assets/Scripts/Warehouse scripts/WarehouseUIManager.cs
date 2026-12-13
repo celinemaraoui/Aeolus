@@ -55,7 +55,7 @@ public class WarehouseUIManager : MonoBehaviour
 
             if (GameProgressManager.Instance != null)
             {
-                GameProgressManager.Instance.CompleteTask();
+                GameProgressManager.Instance.CompleteTaskOnce("ToolCheck");
             }
 
             Debug.Log("Warehouse Task Complete: Tool list checked.");
@@ -83,11 +83,6 @@ public class WarehouseUIManager : MonoBehaviour
     {
         currentStage = WarehouseStage.Stage2_WaitForDone;
 
-        if (GameProgressManager.Instance != null)
-        {
-            GameProgressManager.Instance.CompleteTask();
-        }
-
         if (doneButton != null) doneButton.SetActive(true);
         Debug.Log("Warehouse Task Complete: All tools packed! 'Done' button unlocked.");
 
@@ -99,6 +94,11 @@ public class WarehouseUIManager : MonoBehaviour
         if (currentStage == WarehouseStage.Stage2_WaitForDone)
         {
             currentStage = WarehouseStage.Stage3_DeliverBox;
+
+            if (GameProgressManager.Instance != null)
+            {
+                GameProgressManager.Instance.CompleteTaskOnce("ToolsPackedDone");
+            }
 
             if (toolsListPanel != null) toolsListPanel.SetActive(false);
             if (doneButton != null) doneButton.SetActive(false);
@@ -117,7 +117,7 @@ public class WarehouseUIManager : MonoBehaviour
 
             if (GameProgressManager.Instance != null)
             {
-                GameProgressManager.Instance.CompleteTask();
+                GameProgressManager.Instance.CompleteTaskOnce("BoxDelivered");
             }
 
             Debug.Log("Warehouse Task Complete: Box delivered to drop-off zone.");

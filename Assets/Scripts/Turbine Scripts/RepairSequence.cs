@@ -88,8 +88,15 @@ public class RepairSequence : MonoBehaviour
     private bool lastInPlace;
     private bool inPlaceLogged;
 
+    private void Report(string id)
+    {
+        if (reportToGameProgress && GameProgressManager.Instance != null)
+            GameProgressManager.Instance.CompleteTaskOnce(id);
+    }
+
     void Start()
     {
+        Report("ClimbLadder");
         if (flushEffect != null) flushEffect.SetActive(false);
         if (flushButtonHint != null) flushButtonHint.SetActive(false);
         SetFlow(false);
@@ -128,6 +135,7 @@ public class RepairSequence : MonoBehaviour
             case Step.Drain:
                 bool inPlace = BucketInPlace(out float sideways, out float vertical);
                 LogBucket(inPlace, sideways, vertical);
+                if (inPlace) Report("BucketInPlace");
                 bool flowing = inPlace || !requireBucketToDrain;
                 SetFlow(flowing);
 
@@ -174,8 +182,7 @@ public class RepairSequence : MonoBehaviour
                     onRepairComplete?.Invoke();
                     NotifyUI(refillTaskIndex);
 
-                    if (reportToGameProgress && GameProgressManager.Instance != null)
-                        GameProgressManager.Instance.CompleteTask();
+                    Report("Refill");
                 }
                 break;
         }
@@ -183,8 +190,35 @@ public class RepairSequence : MonoBehaviour
         UpdateGuidance();
     }
 
+    private bool loggedGuidanceInfo;
+
+    private void LogGuidanceInfo()
+    {
+        loggedGuidanceInfo = true;
+
+        if (maintenanceUI == null)
+        {
+            maintenanceUI = FindFirstObjectByType<NacelleMaintenanceUIController>();
+        }
+
+        System.Text.StringBuilder sb = new System.Text.StringBuilder();
+        MonoBehaviour[] all = FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        foreach (MonoBehaviour mb in all)
+        {
+            if (mb == null) continue;
+            string typeName = mb.GetType().Name;
+            if (typeName.Contains("Nacelle") || typeName.Contains("Maintenance"))
+                sb.Append(typeName + " on '" + mb.gameObject.name + "' | ");
+        }
+
+        Debug.Log("RepairSequence: maintenanceUI=" + (maintenanceUI == null ? "NOT ASSIGNED" : "assigned to '" + maintenanceUI.gameObject.name + "'")
+            + ". Screen scripts in this scene: " + (sb.Length == 0 ? "NONE FOUND" : sb.ToString()));
+    }
+
     private void UpdateGuidance()
     {
+        if (!loggedGuidanceInfo) LogGuidanceInfo();
+
         bool started = maintenanceUI == null || maintenanceUI.InstructionsOpened;
 
         bool bucketReady = BucketInPlace();
@@ -253,15 +287,8 @@ public class RepairSequence : MonoBehaviour
                     break;
 
                 case Step.Refill:
-                    if (!bidonReady)
-                    {
-                        message = messageTakeBidon;
-                    }
-                    else
-                    {
-                        message = messagePour;
-                        funnelOn = true;
-                    }
+                    funnelOn = true;
+                    message = bidonReady ? messagePour : messageTakeBidon;
                     break;
 
                 case Step.Done:
@@ -416,6 +443,7 @@ public class RepairSequence : MonoBehaviour
 
     private void OnBoltLoosened()
     {
+        Report("LoosenBolt");
         SetStep(Step.Drain);
         PlayClip(loosenedClip);
         onBoltLoosened?.Invoke();
@@ -423,6 +451,7 @@ public class RepairSequence : MonoBehaviour
 
     private void OnBoltTightened()
     {
+        Report("TightenBolt");
         SetStep(Step.Refill);
         if (oilContainer != null) oilContainer.AcceptingOil = true;
         PlayClip(tightenedClip);

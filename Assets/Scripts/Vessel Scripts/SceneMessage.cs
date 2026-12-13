@@ -13,6 +13,7 @@ public class SceneMessage : MonoBehaviour
         if (!showOnStart) yield break;
 
         if (delay > 0f) yield return new WaitForSeconds(delay);
+        if (BoatCutsceneController.IsReturnTrip) yield break;
         Show(message);
     }
 

@@ -224,6 +224,7 @@ GameObject:
   - component: {fileID: 160243930}
   - component: {fileID: 160243929}
   - component: {fileID: 160243928}
+  - component: {fileID: 160243931}
   m_Layer: 0
   m_Name: ManifestButton
   m_TagString: Untagged
@@ -306,6 +307,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+      - m_Target: {fileID: 160243931}
+        m_TargetAssemblyTypeName: GameTaskReporter, Assembly-CSharp
+        m_MethodName: Complete
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &160243929
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -344,6 +357,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 160243926}
   m_CullTransparentMesh: 1
+--- !u!114 &160243931
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 160243926}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e914335500c41b4a9be4f21ece9483d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameTaskReporter
+  taskId: OfficeManifest
 --- !u!1 &366286012
 GameObject:
   m_ObjectHideFlags: 0
@@ -5225,8 +5251,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: de650050ea8d5f34998f88d5382fd94a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameProgressManager
-  totalGameTasks: 5
-  timeRemaining: 180
+  timeRemaining: 300
   isTimerRunning: 1
   timerText: {fileID: 3200768532978125165}
   tasksText: {fileID: 8411079958518261807}

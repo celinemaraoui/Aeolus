@@ -6,10 +6,10 @@ public class GameProgressManager : MonoBehaviour
 {
     public static GameProgressManager Instance { get; private set; }
 
-    [Header("Global Task Settings")]
-    [Tooltip("Total tasks across the entire game (e.g., Office manifest, Warehouse tool list, Pack tools, Deliver box, etc.).")]
-    [SerializeField] private int totalGameTasks = 5;
+    private int totalGameTasks = 13;
+    private readonly System.Collections.Generic.HashSet<string> completedTaskIds = new System.Collections.Generic.HashSet<string>();
     private int tasksRemaining;
+    private float initialTime;
 
     [Header("Global Timer Settings")]
     [SerializeField] private float timeRemaining = 180f;
@@ -27,7 +27,7 @@ public class GameProgressManager : MonoBehaviour
     {
         if (Instance != null && Instance != this)
         {
-            Destroy(gameObject);
+            Destroy(this);
             return;
         }
 
@@ -35,6 +35,7 @@ public class GameProgressManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
 
         tasksRemaining = totalGameTasks;
+        initialTime = timeRemaining;
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
@@ -84,6 +85,14 @@ public class GameProgressManager : MonoBehaviour
         Debug.Log($"Global task completed! Tasks remaining across game: {tasksRemaining}");
     }
 
+    public void CompleteTaskOnce(string id)
+    {
+        if (string.IsNullOrEmpty(id)) return;
+        if (!completedTaskIds.Add(id)) return;
+        Debug.Log("Task counted: " + id);
+        CompleteTask();
+    }
+
     public void SetTotalGameTasks(int newTotal)
     {
         totalGameTasks = Mathf.Max(0, newTotal);
@@ -101,6 +110,19 @@ public class GameProgressManager : MonoBehaviour
         timerText = null;
         tasksText = null;
         BindSceneHUDReferences();
+        RefreshHUD();
+    }
+
+    public bool IsTimerRunning => isTimerRunning;
+    public int GetTotalTasks() => totalGameTasks;
+    public float GetInitialTime() => initialTime;
+
+    public void ResetProgress()
+    {
+        completedTaskIds.Clear();
+        tasksRemaining = totalGameTasks;
+        timeRemaining = initialTime;
+        isTimerRunning = true;
         RefreshHUD();
     }
 

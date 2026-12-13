@@ -48,11 +48,22 @@ public class BoatCutsceneController : MonoBehaviour
     [SerializeField] private bool allowSkipWithO = true;
     [SerializeField] private bool snapBoatToTargetOnSkip = true;
 
+    [Header("Return Trip (after the repair)")]
+    [SerializeField] private Transform returnDestination;
+    [SerializeField, TextArea(1, 3)] private string returnMessage = "Heading back to the harbour";
+    [SerializeField, Range(0.1f, 0.95f)] private float reportAtProgress = 0.5f;
+
     [Header("Optional Scene Transition")]
     [SerializeField] private bool loadSceneOnArrival = true;
     [SerializeField] private string nextSceneName = "InsideWindTour";
     [SerializeField] private float sceneLoadDelaySeconds = 5f;
 
+    public static bool ReturningToHarbor;
+    public static bool IsReturnTrip;
+
+    private bool returnTrip;
+    private bool reportShown;
+    private float returnTotalDistance;
     private bool isCutsceneRunning;
     private bool skipRequested;
     private float baseY;
@@ -60,10 +71,46 @@ public class BoatCutsceneController : MonoBehaviour
     private bool wasBelowDipThreshold;
     private Coroutine delayedSceneLoadCoroutine;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        ReturningToHarbor = false;
+        IsReturnTrip = false;
+    }
+
     void Start()
     {
+        returnTrip = ReturningToHarbor;
+        IsReturnTrip = returnTrip;
+        ReturningToHarbor = false;
+
+        if (returnTrip) SetupReturnTrip();
+
         baseY = transform.position.y;
         StartBoatCutscene();
+    }
+
+    private void SetupReturnTrip()
+    {
+        Vector3 home = returnDestination != null ? returnDestination.position : transform.position;
+        Vector3 turbine = targetDestination != null ? targetDestination.position : transform.position;
+
+        GameObject marker = new GameObject("ReturnTarget");
+        marker.transform.position = home;
+
+        Vector3 away = home - turbine;
+        away.y = 0f;
+
+        transform.position = new Vector3(turbine.x, transform.position.y, turbine.z);
+        if (away.sqrMagnitude > 0.01f)
+            transform.rotation = Quaternion.LookRotation(away.normalized, Vector3.up);
+
+        returnTotalDistance = Mathf.Max(1f, (new Vector3(home.x, 0f, home.z) - new Vector3(turbine.x, 0f, turbine.z)).magnitude);
+        targetDestination = marker.transform;
+        loadSceneOnArrival = false;
+
+        if (InstructionPanel.Instance != null && !string.IsNullOrEmpty(returnMessage))
+            InstructionPanel.Instance.Say(returnMessage);
     }
 
     void Update()
@@ -236,8 +283,20 @@ public class BoatCutsceneController : MonoBehaviour
 
         while (targetDestination != null && !skipRequested)
         {
+            if (PauseMenu.IsPaused)
+            {
+                yield return null;
+                continue;
+            }
+
             Vector3 toTarget = targetDestination.position - transform.position;
             toTarget.y = 0f;
+
+            if (returnTrip && !reportShown && toTarget.magnitude <= returnTotalDistance * (1f - reportAtProgress))
+            {
+                reportShown = true;
+                SimulationReport.Show();
+            }
 
             if (toTarget.sqrMagnitude <= arrivalDistance * arrivalDistance)
             {
@@ -307,6 +366,16 @@ public class BoatCutsceneController : MonoBehaviour
         }
 
         isCutsceneRunning = false;
+
+        if (returnTrip)
+        {
+            if (!reportShown)
+            {
+                reportShown = true;
+                SimulationReport.Show();
+            }
+            return;
+        }
 
         if (loadSceneOnArrival && !string.IsNullOrEmpty(nextSceneName))
         {

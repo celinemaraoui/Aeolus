@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 public class MainMenuManager : MonoBehaviour
 {
@@ -8,8 +7,12 @@ public class MainMenuManager : MonoBehaviour
     [SerializeField] private string gameSceneName = "OfficeScene";
 
     [Header("UI References")]
-    [SerializeField] private GameObject menuContentPanel; 
-    [SerializeField] private GameObject settingsPanel;    
+    [SerializeField] private GameObject menuContentPanel;
+    [SerializeField] private GameObject settingsPanel;
+
+    [Header("Settings And Credits")]
+    [SerializeField] private bool useBuiltInPanels = true;
+    private const string creditsText = "<size=130%><b>Project made by Aeolus</b></size>\n\n<color=#ED9B2E>Programming</color>\nCeline Maraoui\n\n<color=#ED9B2E>UI</color>\nFrancesca\n\n<color=#ED9B2E>3D Models</color>\nSergio and Gus\n\n<color=#ED9B2E>Scene Baking, Lighting, etc.</color>\nSergio";
 
     void Start()
     {
@@ -39,15 +42,26 @@ public class MainMenuManager : MonoBehaviour
     public void OpenSettings()
     {
         if (menuContentPanel != null) menuContentPanel.SetActive(false);
+
+        if (useBuiltInPanels)
+        {
+            PauseMenu.OpenSettingsStandalone(ReturnToMainMenu);
+            return;
+        }
+
         if (settingsPanel != null) settingsPanel.SetActive(true);
-        Debug.Log("Opening settings panel.");
+    }
+
+    public void OpenCredits()
+    {
+        if (menuContentPanel != null) menuContentPanel.SetActive(false);
+        PauseMenu.OpenCreditsStandalone(creditsText, ReturnToMainMenu);
     }
 
     public void ReturnToMainMenu()
     {
         if (settingsPanel != null) settingsPanel.SetActive(false);
         if (menuContentPanel != null) menuContentPanel.SetActive(true);
-        Debug.Log("Returning to main menu.");
     }
 
     public void QuitGame()
