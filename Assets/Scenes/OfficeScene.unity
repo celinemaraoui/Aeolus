@@ -24,7 +24,7 @@ RenderSettings:
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
   m_AmbientIntensity: 1
-  m_AmbientMode: 3
+  m_AmbientMode: 0
   m_SubtractiveShadowColor: {r: 1, g: 1, b: 1, a: 1}
   m_SkyboxMaterial: {fileID: 2100000, guid: 1e890b02e13954a41b0b8eb26ca9fa06, type: 2}
   m_HaloStrength: 0.5
@@ -1186,6 +1186,26 @@ PrefabInstance:
       propertyPath: m_Name
       value: LightBar
       objectReference: {fileID: 0}
+    - target: {fileID: 7801145988298231564, guid: d601e0ecd028df843ae1b707e3088eb1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 7.6477136e-10
+      objectReference: {fileID: 0}
+    - target: {fileID: 7801145988298231564, guid: d601e0ecd028df843ae1b707e3088eb1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.000000029802322
+      objectReference: {fileID: 0}
+    - target: {fileID: 7801145988298231564, guid: d601e0ecd028df843ae1b707e3088eb1, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7801145988298231564, guid: d601e0ecd028df843ae1b707e3088eb1, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7801145988298231564, guid: d601e0ecd028df843ae1b707e3088eb1, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
     - target: {fileID: 8555016328006169454, guid: d601e0ecd028df843ae1b707e3088eb1, type: 3}
       propertyPath: m_Intensity
       value: 6
@@ -1491,7 +1511,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1658112031
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1761,7 +1781,8 @@ MonoBehaviour:
   manifestStateSprite: {fileID: 21300000, guid: 6d020f2392e9b124d9e18b334a71c42a, type: 3}
   audioSource: {fileID: 565194275}
   alertSound: {fileID: 8300000, guid: 8f3deb3d9a5e3a84bb09e398cabb7a39, type: 3}
-  WarehouseSceneName: WarehouseScene
+  xrOriginTransform: {fileID: 0}
+  warehouseSpawnPoint: {fileID: 0}
   teleportDelay: 4
   startDelay: 2
 --- !u!114 &1835898214
@@ -1777,6 +1798,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OfficeUIManager
   currentStage: 0
+  timerText: {fileID: 0}
+  tasksText: {fileID: 0}
+  toolsListPanel: {fileID: 0}
+  doneButton: {fileID: 0}
+  takeBoxToDropOffPanel: {fileID: 0}
+  dropOffZoneObject: {fileID: 0}
+  timeRemaining: 180
+  isTimerRunning: 1
+  totalTasks: 5
+  totalToolsRequired: 5
 --- !u!1001 &1970091691
 PrefabInstance:
   m_ObjectHideFlags: 0
