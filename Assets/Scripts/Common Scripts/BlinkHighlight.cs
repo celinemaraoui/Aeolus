@@ -1,16 +1,16 @@
 using System.Collections.Generic;
 using UnityEngine;
-
-
 public class BlinkHighlight : MonoBehaviour
 {
     [SerializeField] private bool startBlinking = false;
     [SerializeField] private Color blinkColor = new Color(1f, 0.1f, 0.05f, 1f);
     [SerializeField] private float blinksPerSecond = 1.5f;
-    [SerializeField, Range(0f, 1f)] private float tintStrength = 0.75f;  
-    [SerializeField] private float emissionIntensity = 3f;               
-    [Tooltip("Leave empty to use every renderer on this object and its children.")]
+    [SerializeField, Range(0f, 1f)] private float tintStrength = 0.75f;
+    [SerializeField] private float emissionIntensity = 3f;
     [SerializeField] private Renderer[] renderers;
+
+    private const float MinTint = 1f;
+    private const float MinEmission = 12f;
 
     public bool IsBlinking => blinking;
 
@@ -53,6 +53,9 @@ public class BlinkHighlight : MonoBehaviour
         if (!blinking) return;
 
         float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * blinksPerSecond * Mathf.PI * 2f);
+        pulse = Mathf.SmoothStep(0f, 1f, pulse);
+        float tint = Mathf.Max(tintStrength, MinTint);
+        float emission = Mathf.Max(emissionIntensity, MinEmission);
 
         for (int i = 0; i < slots.Count; i++)
         {
@@ -62,10 +65,10 @@ public class BlinkHighlight : MonoBehaviour
             s.renderer.GetPropertyBlock(block, s.index);
 
             if (!string.IsNullOrEmpty(s.colorProperty))
-                block.SetColor(s.colorProperty, Color.Lerp(s.baseColor, blinkColor, pulse * tintStrength));
+                block.SetColor(s.colorProperty, Color.Lerp(s.baseColor, blinkColor, pulse * tint));
 
             if (s.hasEmission)
-                block.SetColor("_EmissionColor", blinkColor * (pulse * emissionIntensity));
+                block.SetColor("_EmissionColor", blinkColor * (pulse * emission));
 
             s.renderer.SetPropertyBlock(block, s.index);
         }

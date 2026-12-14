@@ -193,6 +193,7 @@ public class PauseMenu : MonoBehaviour
     private void GoToMainMenu()
     {
         Close();
+        BoatCutsceneController.IsReturnTrip = false;
         if (GameProgressManager.Instance != null) GameProgressManager.Instance.ResetProgress();
         SceneManager.LoadScene(MenuScene);
     }

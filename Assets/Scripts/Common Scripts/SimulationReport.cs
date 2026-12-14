@@ -5,17 +5,22 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using Unity.XR.CoreUtils;
 
 public class SimulationReport : MonoBehaviour
 {
     private const string MenuScene = "MainMenu";
-    private const float FadeToBlackSeconds = 1.5f;
-    private const float TextFadeSeconds = 0.8f;
+    private const float FadeInSeconds = 1.5f;
     private const float ReportSeconds = 7f;
+    private const float PanelDistance = 1.9f;
+    private const float PanelWidth = 1100f;
+    private const float PanelHeight = 800f;
+    private const float PanelScale = 0.0016f;
+    private const float FrameThickness = 6f;
 
     private static SimulationReport instance;
 
-    private Image blackImage;
+    private CanvasGroup panelGroup;
     private TextMeshProUGUI reportText;
     private bool leaving;
 
@@ -35,40 +40,80 @@ public class SimulationReport : MonoBehaviour
         if (cam == null) cam = FindFirstObjectByType<Camera>();
 
         Canvas canvas = gameObject.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceCamera;
+        canvas.renderMode = RenderMode.WorldSpace;
         canvas.worldCamera = cam;
-        canvas.planeDistance = 0.4f;
+        canvas.overrideSorting = true;
         canvas.sortingOrder = 1000;
 
-        CanvasScaler scaler = gameObject.AddComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920f, 1080f);
-        scaler.matchWidthOrHeight = 0.5f;
+        RectTransform rootRt = gameObject.GetComponent<RectTransform>();
+        rootRt.sizeDelta = new Vector2(PanelWidth, PanelHeight);
+        transform.localScale = Vector3.one * PanelScale;
 
-        GameObject bg = new GameObject("Black", typeof(RectTransform));
+        panelGroup = gameObject.AddComponent<CanvasGroup>();
+        panelGroup.alpha = 0f;
+        panelGroup.interactable = false;
+        panelGroup.blocksRaycasts = false;
+
+        if (cam != null)
+        {
+            Vector3 look = cam.transform.forward;
+            look.y = 0f;
+            if (look.sqrMagnitude < 0.001f) look = Vector3.forward;
+            look.Normalize();
+            transform.position = cam.transform.position + look * PanelDistance;
+            transform.rotation = Quaternion.LookRotation(look, Vector3.up);
+        }
+
+        XROrigin origin = FindFirstObjectByType<XROrigin>();
+        if (origin != null) transform.SetParent(origin.transform, true);
+
+        GameObject bg = new GameObject("Tint", typeof(RectTransform));
         bg.transform.SetParent(transform, false);
-        RectTransform bgRt = bg.GetComponent<RectTransform>();
-        bgRt.anchorMin = Vector2.zero;
-        bgRt.anchorMax = Vector2.one;
-        bgRt.offsetMin = Vector2.zero;
-        bgRt.offsetMax = Vector2.zero;
-        blackImage = bg.AddComponent<Image>();
-        blackImage.color = new Color(0f, 0f, 0f, 0f);
-        blackImage.raycastTarget = false;
+        Stretch(bg.GetComponent<RectTransform>());
+        Image bgImage = bg.AddComponent<Image>();
+        bgImage.color = new Color(0.04f, 0.06f, 0.09f, 0.78f);
+        bgImage.raycastTarget = false;
+
+        Edge(new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -FrameThickness), Vector2.zero);
+        Edge(new Vector2(0f, 0f), new Vector2(1f, 0f), Vector2.zero, new Vector2(0f, FrameThickness));
+        Edge(new Vector2(0f, 0f), new Vector2(0f, 1f), Vector2.zero, new Vector2(FrameThickness, 0f));
+        Edge(new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(-FrameThickness, 0f), Vector2.zero);
 
         GameObject textObj = new GameObject("Report", typeof(RectTransform));
         textObj.transform.SetParent(transform, false);
         RectTransform tRt = textObj.GetComponent<RectTransform>();
-        tRt.anchorMin = new Vector2(0.15f, 0.1f);
-        tRt.anchorMax = new Vector2(0.85f, 0.9f);
+        tRt.anchorMin = new Vector2(0.06f, 0.06f);
+        tRt.anchorMax = new Vector2(0.94f, 0.94f);
         tRt.offsetMin = Vector2.zero;
         tRt.offsetMax = Vector2.zero;
         reportText = textObj.AddComponent<TextMeshProUGUI>();
         reportText.text = BuildReport();
-        reportText.fontSize = 52f;
+        reportText.fontSize = 44f;
         reportText.alignment = TextAlignmentOptions.Center;
-        reportText.color = new Color(1f, 1f, 1f, 0f);
+        reportText.color = Color.white;
         reportText.raycastTarget = false;
+    }
+
+    private static void Stretch(RectTransform r)
+    {
+        r.anchorMin = Vector2.zero;
+        r.anchorMax = Vector2.one;
+        r.offsetMin = Vector2.zero;
+        r.offsetMax = Vector2.zero;
+    }
+
+    private void Edge(Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax)
+    {
+        GameObject go = new GameObject("Edge", typeof(RectTransform));
+        go.transform.SetParent(transform, false);
+        RectTransform r = go.GetComponent<RectTransform>();
+        r.anchorMin = anchorMin;
+        r.anchorMax = anchorMax;
+        r.offsetMin = offsetMin;
+        r.offsetMax = offsetMax;
+        Image img = go.AddComponent<Image>();
+        img.color = new Color32(0xED, 0x9B, 0x2E, 255);
+        img.raycastTarget = false;
     }
 
     private string BuildReport()
@@ -77,6 +122,7 @@ public class SimulationReport : MonoBehaviour
         int done = 0;
         float initial = 180f;
         float remaining = 0f;
+        float used = 0f;
 
         GameProgressManager gpm = GameProgressManager.Instance;
         if (gpm != null)
@@ -85,10 +131,11 @@ public class SimulationReport : MonoBehaviour
             done = total - gpm.GetTasksRemaining();
             initial = Mathf.Max(1f, gpm.GetInitialTime());
             remaining = gpm.GetTimeRemaining();
+            used = gpm.GetElapsedTime();
         }
 
         float taskScore = (float)done / total * 70f;
-        float timeScore = Mathf.Clamp01(remaining / initial) * 30f;
+        float timeScore = used <= initial ? 30f : 30f * Mathf.Clamp01(1f - (used - initial) / initial);
         int score = Mathf.RoundToInt(taskScore + timeScore);
 
         string grade;
@@ -98,15 +145,13 @@ public class SimulationReport : MonoBehaviour
         else if (score >= 55) { grade = "C"; feedback = "Acceptable. Some tasks took too long or were missed."; }
         else { grade = "D"; feedback = "Needs improvement. Review the procedure and try again."; }
 
-        float used = initial - remaining;
         StringBuilder sb = new StringBuilder();
-        sb.AppendLine("<size=90><b>SIMULATION COMPLETE</b></size>");
+        sb.AppendLine("<size=64><b>SIMULATION COMPLETE</b></size>");
         sb.AppendLine();
         sb.AppendLine("Tasks completed: " + done + " / " + total);
-        sb.AppendLine("Time used: " + Format(used) + " of " + Format(initial));
-        sb.AppendLine("Time left: " + Format(remaining));
+        sb.AppendLine("Time taken: " + Format(used));
         sb.AppendLine();
-        sb.AppendLine("<size=120><b>Grade " + grade + "</b></size>");
+        sb.AppendLine("<size=84><b>Grade " + grade + "</b></size>");
         sb.AppendLine("Score " + score + " / 100");
         sb.AppendLine();
         sb.AppendLine(feedback);
@@ -116,18 +161,10 @@ public class SimulationReport : MonoBehaviour
     private IEnumerator Run()
     {
         float t = 0f;
-        while (t < FadeToBlackSeconds)
+        while (t < FadeInSeconds)
         {
             t += Time.deltaTime;
-            blackImage.color = new Color(0f, 0f, 0f, Mathf.Clamp01(t / FadeToBlackSeconds));
-            yield return null;
-        }
-
-        t = 0f;
-        while (t < TextFadeSeconds)
-        {
-            t += Time.deltaTime;
-            reportText.color = new Color(1f, 1f, 1f, Mathf.Clamp01(t / TextFadeSeconds));
+            panelGroup.alpha = Mathf.Clamp01(t / FadeInSeconds);
             yield return null;
         }
 
@@ -146,6 +183,7 @@ public class SimulationReport : MonoBehaviour
         if (leaving) return;
         leaving = true;
 
+        BoatCutsceneController.IsReturnTrip = false;
         if (GameProgressManager.Instance != null) GameProgressManager.Instance.ResetProgress();
         SceneManager.LoadScene(MenuScene);
     }

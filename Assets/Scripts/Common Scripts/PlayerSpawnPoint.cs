@@ -11,10 +11,16 @@ public class PlayerSpawnPoint : MonoBehaviour
     [SerializeField] private bool respawnIfFalling = true;
     [SerializeField] private float fallDistance = 10f;
     [SerializeField] private bool logs = true;
+    [SerializeField] private float rigScale = 0f;
+    public enum TurnStyle { Snap, Smooth, Leave }
+    [SerializeField] private TurnStyle turnStyle = TurnStyle.Snap;
+    [SerializeField] private float snapAngle = 30f;
+    [SerializeField] private float smoothTurnSpeed = 40f;
 
     [SerializeField] private Transform snapReference;
     [SerializeField] private Vector3 snapOffset = Vector3.zero;
 
+    private readonly System.Collections.Generic.Dictionary<CharacterController, bool> controllerStates = new System.Collections.Generic.Dictionary<CharacterController, bool>();
     private XROrigin activeOrigin;
     private bool loggedPlacement;
     private Vector3 scenePosition;
@@ -44,6 +50,8 @@ public class PlayerSpawnPoint : MonoBehaviour
     private IEnumerator Start()
     {
         if (logs) Debug.Log("PlayerSpawnPoint: started on '" + name + "' at " + transform.position + ".", this);
+
+        XRRigUtility.ConfigureTurning((int)turnStyle, snapAngle, smoothTurnSpeed);
 
         if (!placeOnStart) yield break;
 
@@ -131,10 +139,21 @@ public class PlayerSpawnPoint : MonoBehaviour
         Camera cam = origin.Camera;
         if (cam == null) return;
 
+        if (rigScale > 0.05f) origin.transform.localScale = Vector3.one * rigScale;
+
+        XRRigUtility.UseFloorOnRealHeadset(origin);
         XRRigUtility.NormalizeHeadHeight(origin);
 
         CharacterController cc = origin.GetComponent<CharacterController>();
-        bool ccWasEnabled = cc != null && cc.enabled;
+        bool ccWasEnabled = false;
+        if (cc != null)
+        {
+            if (!controllerStates.TryGetValue(cc, out ccWasEnabled))
+            {
+                ccWasEnabled = cc.enabled;
+                controllerStates[cc] = ccWasEnabled;
+            }
+        }
         if (cc != null) cc.enabled = false;
 
         Vector3 flatForward = TargetForward;
@@ -148,7 +167,14 @@ public class PlayerSpawnPoint : MonoBehaviour
         headOffset.y = 0f;
         origin.transform.position = TargetPosition - headOffset;
 
-        if (cc != null) cc.enabled = ccWasEnabled;
+        if (cc != null)
+        {
+            float scaledHeight = cc.height * Mathf.Abs(cc.transform.lossyScale.y);
+            float scaledRadius = cc.radius * Mathf.Max(Mathf.Abs(cc.transform.lossyScale.x), Mathf.Abs(cc.transform.lossyScale.z));
+            float maxStep = (scaledHeight + scaledRadius * 2f) * 0.9f;
+            if (cc.stepOffset > maxStep) cc.stepOffset = Mathf.Max(0.01f, maxStep);
+            cc.enabled = ccWasEnabled;
+        }
         Physics.SyncTransforms();
     }
 

@@ -6,10 +6,18 @@ public class GameProgressManager : MonoBehaviour
 {
     public static GameProgressManager Instance { get; private set; }
 
+    [Header("Task Complete Sound")]
+    [SerializeField] private AudioClip taskCompleteClip;
+    [SerializeField, Range(0f, 1f)] private float taskCompleteVolume = 0.7f;
+    private AudioSource audioSource;
+    private static AudioClip generatedChime;
+
+    private const float TargetSeconds = 300f;
     private int totalGameTasks = 13;
     private readonly System.Collections.Generic.HashSet<string> completedTaskIds = new System.Collections.Generic.HashSet<string>();
     private int tasksRemaining;
     private float initialTime;
+    private float elapsedTime;
 
     [Header("Global Timer Settings")]
     [SerializeField] private float timeRemaining = 180f;
@@ -35,8 +43,12 @@ public class GameProgressManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
 
         tasksRemaining = totalGameTasks;
-        initialTime = timeRemaining;
+        initialTime = TargetSeconds;
         SceneManager.sceneLoaded += OnSceneLoaded;
+
+        audioSource = gameObject.AddComponent<AudioSource>();
+        audioSource.playOnAwake = false;
+        audioSource.spatialBlend = 0f;
     }
 
     void OnDestroy()
@@ -63,17 +75,8 @@ public class GameProgressManager : MonoBehaviour
     {
         if (!isTimerRunning) return;
 
-        if (timeRemaining > 0f)
-        {
-            timeRemaining -= Time.deltaTime;
-            if (timeRemaining < 0f) timeRemaining = 0f;
-            DisplayTime(timeRemaining);
-        }
-        else
-        {
-            isTimerRunning = false;
-            DisplayTime(0f);
-        }
+        elapsedTime += Time.deltaTime;
+        DisplayTime(elapsedTime);
     }
 
     public void CompleteTask(int amount = 1)
@@ -82,6 +85,7 @@ public class GameProgressManager : MonoBehaviour
 
         tasksRemaining = Mathf.Max(0, tasksRemaining - amount);
         UpdateTaskUI();
+        PlayTaskSound();
         Debug.Log($"Global task completed! Tasks remaining across game: {tasksRemaining}");
     }
 
@@ -91,6 +95,37 @@ public class GameProgressManager : MonoBehaviour
         if (!completedTaskIds.Add(id)) return;
         Debug.Log("Task counted: " + id);
         CompleteTask();
+    }
+
+    private void PlayTaskSound()
+    {
+        if (audioSource == null) return;
+
+        AudioClip clip = taskCompleteClip != null ? taskCompleteClip : GetChime();
+        audioSource.PlayOneShot(clip, taskCompleteVolume);
+    }
+
+    private static AudioClip GetChime()
+    {
+        if (generatedChime != null) return generatedChime;
+
+        const int rate = 44100;
+        int length = (int)(rate * 0.55f);
+        float[] data = new float[length];
+
+        for (int i = 0; i < length; i++)
+        {
+            float t = (float)i / rate;
+            float first = Mathf.Sin(2f * Mathf.PI * 880f * t) * Mathf.Exp(-6f * t);
+            float tSecond = Mathf.Max(0f, t - 0.12f);
+            float second = t >= 0.12f ? Mathf.Sin(2f * Mathf.PI * 1318.5f * tSecond) * Mathf.Exp(-5f * tSecond) : 0f;
+            float attack = Mathf.Clamp01(t / 0.005f);
+            data[i] = (first * 0.5f + second * 0.6f) * attack;
+        }
+
+        generatedChime = AudioClip.Create("TaskChime", length, 1, rate, false);
+        generatedChime.SetData(data, 0);
+        return generatedChime;
     }
 
     public void SetTotalGameTasks(int newTotal)
@@ -121,17 +156,18 @@ public class GameProgressManager : MonoBehaviour
     {
         completedTaskIds.Clear();
         tasksRemaining = totalGameTasks;
-        timeRemaining = initialTime;
+        elapsedTime = 0f;
         isTimerRunning = true;
         RefreshHUD();
     }
 
     public int GetTasksRemaining() => tasksRemaining;
-    public float GetTimeRemaining() => timeRemaining;
+    public float GetTimeRemaining() => Mathf.Max(0f, initialTime - elapsedTime);
+    public float GetElapsedTime() => elapsedTime;
 
     private void RefreshHUD()
     {
-        DisplayTime(timeRemaining);
+        DisplayTime(elapsedTime);
         UpdateTaskUI();
     }
 

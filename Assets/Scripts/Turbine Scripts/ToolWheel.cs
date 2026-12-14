@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -150,6 +151,32 @@ public class ToolWheel : MonoBehaviour
             icon.sprite = tools[i].icon;
             icon.preserveAspect = true;
             icon.raycastTarget = false;
+
+            GameObject plateObj = new GameObject("Name Plate", typeof(RectTransform), typeof(Image));
+            plateObj.transform.SetParent(buttonObj.transform, false);
+            RectTransform plateRt = plateObj.GetComponent<RectTransform>();
+            plateRt.sizeDelta = new Vector2(buttonSize * 1.5f, buttonSize * 0.34f);
+            plateRt.anchoredPosition = new Vector2(0f, buttonSize * 0.5f + buttonSize * 0.22f);
+            Image plate = plateObj.GetComponent<Image>();
+            plate.color = new Color(0f, 0f, 0f, 0.7f);
+            plate.raycastTarget = false;
+
+            GameObject labelObj = new GameObject("Name", typeof(RectTransform));
+            labelObj.transform.SetParent(plateObj.transform, false);
+            RectTransform labelRt = labelObj.GetComponent<RectTransform>();
+            labelRt.anchorMin = Vector2.zero;
+            labelRt.anchorMax = Vector2.one;
+            labelRt.offsetMin = new Vector2(4f, 0f);
+            labelRt.offsetMax = new Vector2(-4f, 0f);
+            TextMeshProUGUI label = labelObj.AddComponent<TextMeshProUGUI>();
+            label.text = tools[i].toolName;
+            label.alignment = TextAlignmentOptions.Center;
+            label.color = Color.white;
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 8f;
+            label.fontSizeMax = 24f;
+            label.enableWordWrapping = false;
+            label.raycastTarget = false;
         }
     }
 

@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 public class RepairSequence : MonoBehaviour
 {
@@ -47,20 +48,22 @@ public class RepairSequence : MonoBehaviour
 
     [Header("Instructions and blinking (all optional)")]
     [SerializeField] private InstructionPanel instructions;
+    [SerializeField, TextArea(1, 3)] private string messagePickBucket = "Pick up the bucket";
+    [SerializeField, TextArea(1, 3)] private string messageBucketSpot = "Put the bucket on the blinking spot under the spout";
     [SerializeField] private BlinkHighlight bucketBlink;
     [SerializeField] private BlinkHighlight boltBlink;
     [SerializeField] private BlinkHighlight flushButtonBlink;
     [SerializeField] private BlinkHighlight funnelBlink;
     [SerializeField, TextArea(1, 3)] private string messageBucket = "Pick up the bucket and put it under the spout";
-    [SerializeField, TextArea(1, 3)] private string messageTakeWrench = "Press T to open the tool wheel and take the wrench";
+    [SerializeField, TextArea(1, 3)] private string messageTakeWrench = "Press X to open the tool wheel and take the wrench";
     [SerializeField, TextArea(1, 3)] private string messageApproachBolt = "Walk up to the red bolt";
     [SerializeField, TextArea(1, 3)] private string messageSwing = "Grab the wrench and swing it around the bolt to loosen it";
     [SerializeField, TextArea(1, 3)] private string messageDrain = "The oil is draining into the bucket";
     [SerializeField, TextArea(1, 3)] private string messageFlushButton = "Press the flush button to flush the system";
     [SerializeField, TextArea(1, 3)] private string messageFlushAuto = "Flushing the system";
-    [SerializeField, TextArea(1, 3)] private string messageTakeWrenchAgain = "Press T to open the tool wheel and take the wrench again";
+    [SerializeField, TextArea(1, 3)] private string messageTakeWrenchAgain = "Press X to open the tool wheel and take the wrench again";
     [SerializeField, TextArea(1, 3)] private string messageTighten = "Use the wrench to tighten the bolt back in";
-    [SerializeField, TextArea(1, 3)] private string messageTakeBidon = "Press T to open the tool wheel and take the oil container";
+    [SerializeField, TextArea(1, 3)] private string messageTakeBidon = "Press X to open the tool wheel and take the oil container";
     [SerializeField, TextArea(1, 3)] private string messagePour = "Pour the oil into the funnel until the engine is full";
     [SerializeField, TextArea(1, 3)] private string messageDone = "Repair complete! Check the screen and press DONE";
 
@@ -222,6 +225,9 @@ public class RepairSequence : MonoBehaviour
         bool started = maintenanceUI == null || maintenanceUI.InstructionsOpened;
 
         bool bucketReady = BucketInPlace();
+        bool bucketHeld = BucketHeld();
+        LockBucketIfPlaced(bucketReady, bucketHeld);
+        bool spotOn = false;
         ToolWheel wheel = toolWheel != null ? toolWheel : (drainBolt != null ? drainBolt.Wheel : null);
         bool wrenchReady = drainBolt != null && drainBolt.WrenchEquipped;
         bool nearBolt = drainBolt != null && drainBolt.IsNear;
@@ -240,8 +246,9 @@ public class RepairSequence : MonoBehaviour
                 case Step.Loosen:
                     if (!bucketReady)
                     {
-                        message = messageBucket;
-                        bucketOn = true;
+                        message = bucketHeld ? messageBucketSpot : messagePickBucket;
+                        bucketOn = !bucketHeld;
+                        spotOn = bucketHeld;
                     }
                     else if (!wrenchReady)
                     {
@@ -260,8 +267,9 @@ public class RepairSequence : MonoBehaviour
                     break;
 
                 case Step.Drain:
-                    message = bucketReady ? messageDrain : messageBucket;
-                    bucketOn = !bucketReady;
+                    message = bucketReady ? messageDrain : (bucketHeld ? messageBucketSpot : messagePickBucket);
+                    bucketOn = !bucketReady && !bucketHeld;
+                    spotOn = !bucketReady && bucketHeld;
                     break;
 
                 case Step.Flush:
@@ -297,10 +305,13 @@ public class RepairSequence : MonoBehaviour
             }
         }
 
+        SetSpot(spotOn);
         SetBlink(bucketBlink, bucketOn);
         SetBlink(boltBlink, boltOn);
         SetBlink(flushButtonBlink, flushOn);
         SetBlink(funnelBlink, funnelOn);
+
+        if (!string.IsNullOrEmpty(message)) message = message.Replace("Press T ", "Press X ");
 
         if (!string.IsNullOrEmpty(message) && message != lastGuidance)
         {
@@ -308,6 +319,75 @@ public class RepairSequence : MonoBehaviour
             InstructionPanel panel = instructions != null ? instructions : InstructionPanel.Instance;
             if (panel != null) panel.Say(message);
         }
+    }
+
+    private XRBaseInteractable bucketInteractable;
+    private GameObject spotMarker;
+    private Material spotMaterial;
+
+    private bool bucketLocked;
+
+    private void LockBucketIfPlaced(bool placed, bool held)
+    {
+        if (bucketLocked || !placed || held || bucketInteractable == null) return;
+
+        Rigidbody rb = bucketInteractable.GetComponent<Rigidbody>();
+        if (rb != null && rb.linearVelocity.sqrMagnitude > 0.04f) return;
+
+        bucketLocked = true;
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+            rb.isKinematic = true;
+        }
+        bucketInteractable.enabled = false;
+    }
+
+    private bool BucketHeld()
+    {
+        if (bucketInteractable == null && bucketMouth != null)
+            bucketInteractable = bucketMouth.GetComponentInParent<XRBaseInteractable>();
+
+        return bucketInteractable == null || bucketInteractable.isSelected;
+    }
+
+    private void SetSpot(bool on)
+    {
+        if (drainSpout == null) return;
+
+        if (spotMarker == null)
+        {
+            if (!on) return;
+
+            spotMarker = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            spotMarker.name = "BucketSpotMarker";
+            Collider col = spotMarker.GetComponent<Collider>();
+            if (col != null) Destroy(col);
+
+            float drop = Mathf.Min(0.25f, maxDropBelowSpout * 0.5f);
+            spotMarker.transform.position = drainSpout.position + Vector3.down * drop;
+            spotMarker.transform.localScale = new Vector3(catchRadius * 2f, 0.004f, catchRadius * 2f);
+
+            spotMaterial = new Material(Shader.Find("Sprites/Default"));
+            Renderer r = spotMarker.GetComponent<Renderer>();
+            r.material = spotMaterial;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+        }
+
+        if (spotMarker.activeSelf != on) spotMarker.SetActive(on);
+
+        if (on && spotMaterial != null)
+        {
+            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 6f);
+            spotMaterial.color = new Color(1f, 0.1f, 0.1f, 0.25f + 0.55f * pulse);
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (spotMarker != null) Destroy(spotMarker);
     }
 
     private static void SetBlink(BlinkHighlight blink, bool on)

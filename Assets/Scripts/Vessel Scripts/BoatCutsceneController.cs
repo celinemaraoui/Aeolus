@@ -13,6 +13,10 @@ public class BoatCutsceneController : MonoBehaviour
     [SerializeField] private float boatSpeed = 4f;
     [SerializeField] private float turnSpeed = 2f;
     [SerializeField] private float arrivalDistance = 3f;
+    [SerializeField] private float slowDownRange = 30f;
+    [SerializeField, Range(0.05f, 1f)] private float minSpeedFactor = 0.12f;
+    [SerializeField] private float deceleration = 0.8f;
+    [SerializeField] private float settleSeconds = 5f;
 
     [Header("Realistic Wave Bobbing (Up/Down + Pitch/Roll)")]
     [SerializeField] private bool enableWaveMotion = true;
@@ -281,6 +285,10 @@ public class BoatCutsceneController : MonoBehaviour
         float waveTime = 0f;
         Quaternion currentHeadingRot = transform.rotation;
 
+        float currentSpeed = boatSpeed;
+        bool arrived = false;
+        float settleTimer = 0f;
+
         while (targetDestination != null && !skipRequested)
         {
             if (PauseMenu.IsPaused)
@@ -298,18 +306,30 @@ public class BoatCutsceneController : MonoBehaviour
                 SimulationReport.Show();
             }
 
-            if (toTarget.sqrMagnitude <= arrivalDistance * arrivalDistance)
+            float dist = toTarget.magnitude;
+            if (!arrived && dist <= arrivalDistance)
             {
-                break;
+                arrived = true;
+                settleTimer = 0f;
             }
 
-            if (toTarget.sqrMagnitude > 0.001f)
+            if (arrived)
+            {
+                settleTimer += Time.deltaTime;
+                if (settleTimer >= settleSeconds) break;
+            }
+
+            if (!arrived && toTarget.sqrMagnitude > 0.001f)
             {
                 Quaternion desiredHeading = Quaternion.LookRotation(toTarget.normalized, Vector3.up);
                 currentHeadingRot = Quaternion.Slerp(currentHeadingRot, desiredHeading, turnSpeed * Time.deltaTime);
             }
 
-            Vector3 forwardStep = (currentHeadingRot * Vector3.forward) * (boatSpeed * Time.deltaTime);
+            float slow = Mathf.SmoothStep(0f, 1f, (dist - arrivalDistance) / Mathf.Max(0.1f, slowDownRange));
+            float targetSpeed = arrived ? 0f : boatSpeed * Mathf.Lerp(minSpeedFactor, 1f, slow);
+            currentSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, deceleration * Time.deltaTime);
+
+            Vector3 forwardStep = (currentHeadingRot * Vector3.forward) * (currentSpeed * Time.deltaTime);
             transform.position += forwardStep;
             baseY += forwardStep.y;
 

@@ -5062,7 +5062,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: de650050ea8d5f34998f88d5382fd94a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameProgressManager
-  totalGameTasks: 7
+  taskCompleteClip: {fileID: 0}
+  taskCompleteVolume: 0.7
   timeRemaining: 300
   isTimerRunning: 1
   timerText: {fileID: 3790053989386699196}
@@ -6057,6 +6058,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1178791450436251564, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
+      propertyPath: m_RequestedTrackingOriginMode
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 1717954561962503725, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
       propertyPath: m_Name
       value: XR Origin (XR Rig)
@@ -6845,6 +6850,8 @@ MonoBehaviour:
   respawnIfFalling: 1
   fallDistance: 10
   logs: 1
+  rigScale: 0
+  preferSnapTurn: 1
   snapReference: {fileID: 1707233646185631965}
   snapOffset: {x: 0, y: 0, z: 0}
 --- !u!4 &1524249348
@@ -17149,6 +17156,8 @@ MonoBehaviour:
   completeClip: {fileID: 0}
   debugLogs: 1
   instructions: {fileID: 1674275319}
+  messagePickBucket: Pick up the bucket
+  messageBucketSpot: Put the bucket on the blinking spot under the spout
   bucketBlink: {fileID: 6592412078837973263}
   boltBlink: {fileID: 7897321731128461361}
   flushButtonBlink: {fileID: 342338178}
@@ -17467,6 +17476,7 @@ MonoBehaviour:
   gameSceneName: Aeolus
   menuContentPanel: {fileID: 1180535206231476725}
   settingsPanel: {fileID: 0}
+  useBuiltInPanels: 1
 --- !u!4 &490642703124666162
 Transform:
   m_ObjectHideFlags: 0
@@ -18484,7 +18494,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -380.2603, w: 13.564117}
+  m_margin: {x: 0, y: 0, z: -1080.2831, w: 13.564117}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -20035,6 +20045,7 @@ GameObject:
   - component: {fileID: 2608380898684131962}
   - component: {fileID: 4153239384215809027}
   - component: {fileID: 6046920489828021594}
+  - component: {fileID: 6536385070078130161}
   m_Layer: 0
   m_Name: Nacelle Top
   m_TagString: Untagged
@@ -20042,6 +20053,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!64 &6536385070078130161
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6536385070078130160}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 1
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 2556616038438868626, guid: 549207e2c2d0e7e47b97ceedcc6c8028, type: 3}
 --- !u!114 &6567197546734580872
 MonoBehaviour:
   m_ObjectHideFlags: 0

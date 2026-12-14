@@ -52,6 +52,8 @@ public class TurbinePowerLever : MonoBehaviour
 
     public static bool ReturningFromMaintenance;
 
+    private const float MinRotateSpeed = 270f;
+
     private XRBaseInteractable ladderInteractable;
     private bool isPowerOn;
     private bool returnMode;
@@ -160,7 +162,7 @@ public class TurbinePowerLever : MonoBehaviour
     {
         if (leverHandle == null || pivotPoint == null) return;
 
-        float next = Mathf.MoveTowards(currentAngle, targetAngle, rotateSpeed * Time.deltaTime);
+        float next = Mathf.MoveTowards(currentAngle, targetAngle, Mathf.Max(rotateSpeed, MinRotateSpeed) * Time.deltaTime);
         float step = next - currentAngle;
         if (Mathf.Approximately(step, 0f)) return;
 
@@ -202,6 +204,22 @@ public class TurbinePowerLever : MonoBehaviour
         targetAngle = pulledDownAngle;
         PlaySound(pullDownClip);
         SetPowerState(true, invokeEvent: true);
+        DisableLeverInteraction();
+    }
+
+    private void DisableLeverInteraction()
+    {
+        if (leverInteractable != null && leverInteractable != ladderInteractable) leverInteractable.enabled = false;
+        if (leverHandle == null) return;
+
+        foreach (XRBaseInteractable i in leverHandle.GetComponentsInChildren<XRBaseInteractable>(true))
+        {
+            if (i != ladderInteractable) i.enabled = false;
+        }
+
+        XRBaseInteractable parent = leverHandle.GetComponentInParent<XRBaseInteractable>();
+        if (parent != null && parent != ladderInteractable && !parent.gameObject.name.ToLower().Contains("ladder"))
+            parent.enabled = false;
     }
 
     private void PlaySound(AudioClip clip)
@@ -228,6 +246,7 @@ public class TurbinePowerLever : MonoBehaviour
         if (leverBlink != null) leverBlink.SetBlinking(false);
 
         targetAngle = 0f;
+        DisableLeverInteraction();
         PlaySound(pullUpClip);
         Say(finishedMessage);
 

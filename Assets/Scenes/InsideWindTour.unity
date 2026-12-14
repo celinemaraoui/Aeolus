@@ -435,7 +435,7 @@ GameObject:
   - component: {fileID: 218466813}
   - component: {fileID: 218466816}
   - component: {fileID: 218466815}
-  - component: {fileID: 218466814}
+  - component: {fileID: 218466817}
   m_Layer: 0
   m_Name: Cylinder
   m_TagString: Untagged
@@ -458,29 +458,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2409029970318862161}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!136 &218466814
-CapsuleCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 218466812}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 2
-  m_Radius: 0.5000001
-  m_Height: 2
-  m_Direction: 1
-  m_Center: {x: 0.000000059604645, y: 0, z: -0.00000008940697}
 --- !u!23 &218466815
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -538,6 +515,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 218466812}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!65 &218466817
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 218466812}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 2, z: 1.0000002}
+  m_Center: {x: 0.000000059604638, y: -0.00000011920929, z: -0.00000008940697}
 --- !u!1 &405588518
 GameObject:
   m_ObjectHideFlags: 0
@@ -1294,6 +1292,8 @@ MonoBehaviour:
   respawnIfFalling: 1
   fallDistance: 10
   logs: 1
+  rigScale: 0
+  preferSnapTurn: 1
   snapReference: {fileID: 0}
   snapOffset: {x: 0, y: 0, z: 0}
 --- !u!1 &1178011555
@@ -2164,7 +2164,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -380.2603, w: 13.564117}
+  m_margin: {x: 0, y: 0, z: -1082.0997, w: 13.564117}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -2302,6 +2302,7 @@ GameObject:
   - component: {fileID: 8983990258724558184}
   - component: {fileID: 8983990258724558183}
   - component: {fileID: 8983990258724558185}
+  - component: {fileID: 8983990258724558186}
   m_Layer: 0
   m_Name: Ladder
   m_TagString: Untagged
@@ -2479,6 +2480,7 @@ GameObject:
   - component: {fileID: 6354184528403443680}
   - component: {fileID: 5442651721550515285}
   - component: {fileID: 337426843836494121}
+  - component: {fileID: 6354184528403443681}
   m_Layer: 0
   m_Name: Tower_Inside
   m_TagString: Untagged
@@ -3487,6 +3489,28 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2409029970318862161}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!64 &6354184528403443681
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2201555240782906644}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 1
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -5236293462049690841, guid: 549207e2c2d0e7e47b97ceedcc6c8028, type: 3}
 --- !u!33 &6401287449415856807
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -3831,8 +3855,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.0077612335, y: 0.0027574995, z: 0.32996547}
-  m_Center: {x: -0.000030579045, y: -0.0005409735, z: 0.1461569}
+  m_Size: {x: 0.0077612335, y: 0.003108874, z: 0.3299655}
+  m_Center: {x: -0.00003057897, y: -0.00036528622, z: 0.14615692}
 --- !u!114 &8983990258724558183
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3964,6 +3988,25 @@ MonoBehaviour:
   tintStrength: 0.93
   emissionIntensity: 3
   renderers: []
+--- !u!114 &8983990258724558186
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1501966803240869373}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e31549da39bbc8143af1e9716a2a5415, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LadderClimb
+  reach: 0.4
+  climbMultiplier: 1.5
+  ladderBlink: {fileID: 8983990258724558185}
+  logGripAttempts: 1
+  allowAssist: 1
+  assistRange: 2
+  assistSpeed: 1.2
 --- !u!33 &9060170872433252627
 MeshFilter:
   m_ObjectHideFlags: 0
