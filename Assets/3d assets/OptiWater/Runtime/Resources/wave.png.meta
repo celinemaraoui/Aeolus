@@ -1,5 +1,12 @@
 fileFormatVersion: 2
 guid: c4bf6277408774942bcb8fd611fc5451
+AssetOrigin:
+  serializedVersion: 1
+  productId: 396550
+  packageName: Opti Water URP
+  packageVersion: 1.0
+  assetPath: Assets/OptiWater/Runtime/Resources/wave.png
+  uploadId: 963448
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -154,10 +161,3 @@ TextureImporter:
   userData: 
   assetBundleName: 
   assetBundleVariant: 
-AssetOrigin:
-  serializedVersion: 1
-  productId: 396550
-  packageName: Opti Water URP
-  packageVersion: 1.0
-  assetPath: Assets/OptiWater/Runtime/Resources/wave.png
-  uploadId: 963448
