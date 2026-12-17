@@ -210,13 +210,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 56059463}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.040012583, y: 0.9022369, z: -0.42071924, w: 0.08580786}
+  m_LocalRotation: {x: 0.0044887415, y: 0.8489562, z: -0.49150175, w: 0.19411096}
   m_LocalPosition: {x: 0, y: 3, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 50, y: 169.134, z: 0}
+  m_LocalEulerAnglesHint: {x: 56.748, y: 143.627, z: -19.518}
 --- !u!114 &56059466
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5123,6 +5123,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: XR Origin (XR Rig)
       objectReference: {fileID: 0}
+    - target: {fileID: 1717954561962503725, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 1717954561962503726, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.33333334
@@ -5137,15 +5141,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1717954561962503726, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.213
+      value: 0.02
       objectReference: {fileID: 0}
     - target: {fileID: 1717954561962503726, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.661
+      value: -0.603
       objectReference: {fileID: 0}
     - target: {fileID: 1717954561962503726, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 2.6827369
+      value: 2.828
       objectReference: {fileID: 0}
     - target: {fileID: 1717954561962503726, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
       propertyPath: m_LocalRotation.w
@@ -21454,7 +21458,7 @@ Transform:
   m_GameObject: {fileID: 1957208147111214079}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.84, y: 4.09, z: -274.42}
+  m_LocalPosition: {x: 0.84, y: 4.37, z: -274.42}
   m_LocalScale: {x: 3, y: 3, z: 3.5858998}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -22417,7 +22421,7 @@ MonoBehaviour:
   bobFrequency: 1.4
   pitchAngle: 2.5
   rollAngle: 3.5
-  oceanWaves: {fileID: 9154012622863397364}
+  oceanWaves: {fileID: 0}
   oceanBowOffset: 6
   oceanHalfWidth: 2
   oceanRideStrength: 1
@@ -26590,7 +26594,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 100, y: -27.8}
+  m_AnchoredPosition: {x: 100, y: -27.800049}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!33 &4030736350454617517
